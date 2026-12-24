@@ -40,16 +40,14 @@ public sealed partial class CharStore
         if (accountId.Length == 0 || flag >= 16) return false;
         lock (_gate)
         {
-            if (!_file.AccountTutorialFlags.TryGetValue(accountId, out var flags))
-            {
-                flags = new List<byte>();
-                _file.AccountTutorialFlags[accountId] = flags;
-            }
+            bool had=_file.AccountTutorialFlags.TryGetValue(accountId,out var prior);
+            var flags=had?new List<byte>(prior):new List<byte>();
             if (flags.Contains(flag)) return false;
             flags.Add(flag);
             flags.Sort();
-            SaveFile();
-            return true;
+            _file.AccountTutorialFlags[accountId]=flags;
+            try { SaveFile();return true; }
+            catch { if(had)_file.AccountTutorialFlags[accountId]=prior;else _file.AccountTutorialFlags.Remove(accountId);throw; }
         }
     }
     public static byte[] AccountTutorialFlagsPacket(byte[] flags)

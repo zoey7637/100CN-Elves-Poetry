@@ -1,0 +1,155 @@
+{
+  "schema": "qa100-launcher-integrity/1",
+  "productionBaseline": "9f493d527591b62ead42c5701037ae406743ce60",
+  "testOverlay": "Six Launcher source files in isolated checkout, not a claim that baseline already includes new feature. Same tested source bytes merged into independent integration working tree.",
+  "sourceSha256": {
+    "ClientAssetAudit.cs": "6c48973a3c2463be06751e60d3be3f48acd1cf7b60e19c713d52a1a649ecea13",
+    "ClientAssetAuditChecks.cs": "8b4cbfd6f40199b08c650edfd2fff333057783cbe9170368a5148114c8ceac4a",
+    "LauncherCatalog.cs": "83969c341b67867b099bac5061e4dc958ee9b47757ce8c91780c499d6c3267ba",
+    "MainWindow.V4.cs": "9fd8d8a3c1edec57364a20393bcdb0d594e71c3a62ff332b192dab7aa0ade87a",
+    "MainWindow.xaml": "0e2936798dcbb99b7fc5137c328e8b3e1331c2e5c07353725665762d9c1e0be0",
+    "MainWindow.xaml.cs": "c71828561156851b8353230308b1a1faf7db04f33ded69fa1d386ff337de8079"
+  },
+  "launcherSha256": "21c393e4246d0fdce60a33733bbbb9e1a91626cf9a48434d5fe025676c278c5b",
+  "buildExitCode": 0,
+  "buildWarnings": 0,
+  "buildErrors": 0,
+  "selfCheckExitCode": 0,
+  "selfCheckAssertions": 46,
+  "selfCheckLinkFixtures": 0,
+  "existingChecks": {
+    "--check-v4": 0,
+    "--check": 0,
+    "--check-launch-errors": 0,
+    "--check-password-change": 0
+  },
+  "actualCli": {
+    "status": "PASS",
+    "scenes": [
+      {
+        "case": "default-unconfigured",
+        "exitCode": 5,
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "case": "valid-scoped",
+        "exitCode": 0,
+        "logSha256": "90c5f9604e45f302437c9b7059516cd7799fff87a38d93724f715dc01bb2e4f8",
+        "verified": {
+          "ListedFiles": 1,
+          "MatchedFiles": 1,
+          "AllListedMatch": true,
+          "WholeClientVerified": false,
+          "Coverage": "manifest-listed-local-files-only"
+        }
+      },
+      {
+        "case": "actual-difference-and-junction",
+        "exitCode": 6,
+        "logSha256": "70e86be5fcdab3de214f1b02922999b4c8e2d1f90914560b7a34bea0b375dc2e",
+        "verified": {
+          "ListedFiles": 5,
+          "MatchedFiles": 1,
+          "MissingFiles": 1,
+          "SizeMismatches": 1,
+          "HashMismatches": 1,
+          "UnsafePaths": 1,
+          "AllListedMatch": false
+        }
+      },
+      {
+        "case": "outside-scope-linked-media-root",
+        "exitCode": 4,
+        "logSha256": "0b59223e979bfba907b9b06bc9a0c4ea70f0a9c63a2a40b0751b459a9578a98d"
+      },
+      {
+        "case": "bad-publisher-pin",
+        "exitCode": 4,
+        "logSha256": "5f1a5bd45c372684c96bbae786b494aef25d688cee2f0af59aad08303cecb9ed"
+      },
+      {
+        "case": "trusted-pin-invalid-traversal",
+        "exitCode": 4,
+        "logSha256": "645086286b36f7000451230609d97d41dcaea5b06f51ec0b74916862c69f4654"
+      },
+      {
+        "case": "trusted-pin-unapproved-path",
+        "exitCode": 4,
+        "logSha256": "0157845cb849c33819612360edc0f30f0542640fce08c2b7bcf553a58920a590"
+      },
+      {
+        "case": "nested-media-rejected",
+        "exitCode": 4,
+        "logSha256": "2df7c19165a8a13b309deac51b580c2d50c801a85a893724c592b8699af500a5"
+      }
+    ],
+    "allOriginalFixtureFilesUnchanged": true,
+    "profileUnchanged": true,
+    "networkOrRealClientUsed": false
+  },
+  "actualJunctionsCreatedOnlyInSyntheticFixture": 2,
+  "actualJunctionsRemoved": true,
+  "realClientAccessed": false,
+  "realClientModified": false,
+  "realGuiVerified": false,
+  "networkUsed": false,
+  "fixedPortsUsed": false,
+  "realPublisherManifestConfigured": false,
+  "remoteAutomaticDownloadsImplemented": false,
+  "scope": "Explicit issuer-pinned local manifest entries only; no whole-client completeness or playability claim.",
+  "firstChecks": {
+    "buildExitCode": 1,
+    "cause": "C# params test fixture needed explicit IntegrityEntry constructor; corrected test only.",
+    "firstSelfCheckExitCode": 7,
+    "causeSelfCheck": "Expected invalid-data rejection was not caught by fixture helper; added the missing exception type. Production audit rejection behavior unchanged."
+  },
+  "evidenceBase": ".git/verify/launcher-audit-9f493d5",
+  "evidenceLogs": [
+    {
+      "path": "build-audit.log",
+      "sha256": "fc04eefb8a1b382f20b353537938db6df1435e1f33a005ee58b79887d1102ad8",
+      "bytes": 1380
+    },
+    {
+      "path": "build-audit-corrected.log",
+      "sha256": "7cfd9119dbf4f3813ad6e39ec421055e81c0d0a31f0327d6e5ffff44988e2221",
+      "bytes": 66
+    },
+    {
+      "path": "check-integrity-manifest.log",
+      "sha256": "7cc1a90f91f0b4e59d63fb7feaff14cad1463d2d1c63279ab406e87d0c6e8e97",
+      "bytes": 101
+    },
+    {
+      "path": "build-audit-final.log",
+      "sha256": "d9430af7a3adf6a25a835fc151caa5477af6a64dbf01d7b131c86ca908b05673",
+      "bytes": 66
+    },
+    {
+      "path": "check-integrity-manifest-final.log",
+      "sha256": "b8c2e82a00c2db730ac0ce1527d7d761c2f45c1cb8b670db08ea0e337f4b1fca",
+      "bytes": 101
+    },
+    {
+      "path": "check-v4-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "check-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "check-launch-errors-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "check-password-change-final.log",
+      "sha256": "9bd47a71858a50e3f1b0e2d630af85274ee3b9ed9462458c355222a9cc43c53c",
+      "bytes": 145
+    }
+  ],
+  "cliResultSha256": "c2b65121638cacb5c269b52405a73dfe51dd21f2b790153909b260ea8cf1af7b"
+}

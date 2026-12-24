@@ -1,0 +1,64 @@
+{
+  "sourceCommit": "6ab7ff913b1a664294656bc6d26e11cef8c695cf",
+  "archive": "artifacts/ElfPoem-100-Ubuntu24-x64-candidate-6ab7ff9-linux-x64.tar.gz",
+  "bytes": 13875044,
+  "sha256": "1bd56d3d3a60d09e48266f0c62401b326c2765b1c46cf91bc5f039d7d4ddadac",
+  "files": 30,
+  "validation": {
+    "offlinePublish": "PASS",
+    "staticArtifactValidation": "PASS",
+    "ubuntuExecution": "BLOCKED",
+    "unixUidAndSocketRuntime": "BLOCKED",
+    "ubuntuPgRestore": "BLOCKED",
+    "realClient": "BLOCKED",
+    "publicNetworkEnabled": false
+  },
+  "publish": {
+    "mode": "linux-x64",
+    "sdk": "10.0.405",
+    "exitCodes": {
+      "game": 0,
+      "gm": 0
+    },
+    "logs": [
+      {
+        "file": "game-linux-x64-publish.log",
+        "sha256": "4b6a541bc4e1d6b9065fb3fdc29b4f664e53cbb56734417b6f72c2804c8d6c27",
+        "bytes": 242457
+      },
+      {
+        "file": "gm-linux-x64-publish.log",
+        "sha256": "87e256400144dcb9f9abdb11d298c8764aa3b4125990466c49c5bd3460e68571",
+        "bytes": 99528
+      }
+    ],
+    "linuxSQLiteElf64X86_64": true,
+    "runtimeTarget": ".NETCoreApp,Version=v10.0/linux-x64",
+    "framework": "Microsoft.NETCore.App 10.0",
+    "frameworkDependent": true,
+    "apphost": false
+  },
+  "schema": "elf100-ubuntu-acceptance/1",
+  "originalResult": {
+    "path": ".git/verify/ubuntu-6ab7ff9/candidate-result.json",
+    "sha256": "0cfeb94666ff028106a01ed05828c8f4060733e2f379d89381cc241d95d41885"
+  },
+  "staticNegativeTests": {
+    "unsafeArchivePathRejected": true,
+    "corruptedArtifactRejected": true
+  },
+  "actualHost": {
+    "platform": "Windows",
+    "wslDistroAvailable": false,
+    "hostCheckExitCode": 2,
+    "ubuntuExecution": "BLOCKED"
+  },
+  "deploymentValidation": {
+    "linuxSameUidSocket": "BLOCKED",
+    "linuxPostgresqlRestore": "BLOCKED",
+    "startupAndRollback": "BLOCKED",
+    "actualClientGameplay": "BLOCKED"
+  },
+  "archiveVerifierSha256": "9d57de6a041df6893e76b9ce6900310427339a6f040af68b2131455a96dd47cb",
+  "archiveManifestSha256": "c988b8e58745b33b395d74c8d66aafa305b20a752a535a409ec866a15cd12a2f"
+}

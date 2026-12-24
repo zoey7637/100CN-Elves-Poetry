@@ -1,0 +1,337 @@
+{
+  "schema": "qa100-integrity-automation-acceptance/1",
+  "commit": "32cde335135d35cfb81aed13f2e706b010d44f0b",
+  "tree": "5b1187dd49b36d68b2e6f2df2552812279ce07bb",
+  "sdk": "10.0.405",
+  "scope": "one selected launcher integrity scene, new synthetic fixtures; old tested binary reused after matching 17 tracked Launcher source/XAML/project/config blobs to committed source. No full suite or packaging.",
+  "selectedPassed": 1,
+  "selectedCount": 1,
+  "selectedAutomationStatus": "PASS",
+  "wholeSuiteStatus": "BLOCKED",
+  "build": {
+    "commit": "32cde335135d35cfb81aed13f2e706b010d44f0b",
+    "tree": "5b1187dd49b36d68b2e6f2df2552812279ce07bb",
+    "sdk": "10.0.405",
+    "projects": {
+      "launcher": {
+        "status": "PASS",
+        "exitCode": 0,
+        "project": "Launcher/Elf.csproj",
+        "reusedFrom": "../build-audit-final.log",
+        "sourceFilesMatchedCommitted32cde33": 17
+      }
+    },
+    "fingerprints": {
+      "manifest": {
+        "path": "tools/qa-automation100/scenarios.json",
+        "sha256": "9b0726e7294bea63a433a34c1fe25758a429caebf1da513f9270675511acdd37"
+      },
+      "runner": {
+        "path": "tools/qa-automation100/run.py",
+        "sha256": "0dc384ee528a822b17154c2f2f601766e7f2db5fe64f7b2fedae33dff809830e"
+      },
+      "launcher": {
+        "path": "Launcher/bin/Release/net10.0-windows/DnfBridge.dll",
+        "sha256": "21c393e4246d0fdce60a33733bbbb9e1a91626cf9a48434d5fe025676c278c5b"
+      }
+    }
+  },
+  "selectedScenario": {
+    "id": "launcher.integrity_audit",
+    "method": "launcher.integrity_audit",
+    "capability": "issuer-pinned local resource manifest, read-only listed-file audit, actual production CLI statuses 0/4/5/6, two private NTFS junctions rejected and removed; no real client, script/key prerequisite, network, GUI or updater",
+    "observed": {
+      "selfCheckExitCode": 0,
+      "selfCheckAssertions": 46,
+      "selfCheckLinkFixtures": 0,
+      "defaultSourceExitCode": 5,
+      "validExitCode": 0,
+      "validScopeVerified": true,
+      "differenceExitCode": 6,
+      "differenceVerified": true,
+      "linkedMediaExitCode": 4,
+      "junctionsVerified": true,
+      "junctionsRemoved": true,
+      "badPinExitCode": 4,
+      "traversalExitCode": 4,
+      "unapprovedEntryExitCode": 4,
+      "nestedMediaExitCode": 4,
+      "sourceUnchanged": true,
+      "metadataUnchanged": true,
+      "profileUnchanged": true,
+      "scriptAndKeyNotRequested": true,
+      "realClientModified": false,
+      "realGuiVerified": false,
+      "logs": [
+        "logs/integrity-selfcheck.log",
+        "logs/integrity-default-unconfigured.log",
+        "logs/integrity-valid-scoped.log",
+        "logs/integrity-junction-create.log",
+        "logs/integrity-difference-and-junction.log",
+        "logs/integrity-linked-media-root.log",
+        "logs/integrity-junction-remove.log",
+        "logs/integrity-bad-publisher-pin.log",
+        "logs/integrity-trusted-pin-invalid-traversal.log",
+        "logs/integrity-trusted-pin-unapproved-path.log",
+        "logs/integrity-nested-media-rejected.log"
+      ]
+    },
+    "expectations": [
+      {
+        "path": "/selfCheckExitCode",
+        "equals": 0,
+        "actual": 0,
+        "status": "PASS"
+      },
+      {
+        "path": "/defaultSourceExitCode",
+        "equals": 5,
+        "actual": 5,
+        "status": "PASS"
+      },
+      {
+        "path": "/validExitCode",
+        "equals": 0,
+        "actual": 0,
+        "status": "PASS"
+      },
+      {
+        "path": "/validScopeVerified",
+        "equals": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "path": "/differenceExitCode",
+        "equals": 6,
+        "actual": 6,
+        "status": "PASS"
+      },
+      {
+        "path": "/differenceVerified",
+        "equals": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "path": "/linkedMediaExitCode",
+        "equals": 4,
+        "actual": 4,
+        "status": "PASS"
+      },
+      {
+        "path": "/badPinExitCode",
+        "equals": 4,
+        "actual": 4,
+        "status": "PASS"
+      },
+      {
+        "path": "/traversalExitCode",
+        "equals": 4,
+        "actual": 4,
+        "status": "PASS"
+      },
+      {
+        "path": "/unapprovedEntryExitCode",
+        "equals": 4,
+        "actual": 4,
+        "status": "PASS"
+      },
+      {
+        "path": "/nestedMediaExitCode",
+        "equals": 4,
+        "actual": 4,
+        "status": "PASS"
+      },
+      {
+        "path": "/junctionsVerified",
+        "equals": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "path": "/junctionsRemoved",
+        "equals": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "path": "/sourceUnchanged",
+        "equals": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "path": "/profileUnchanged",
+        "equals": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "path": "/scriptAndKeyNotRequested",
+        "equals": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "path": "/realClientModified",
+        "equals": false,
+        "actual": false,
+        "status": "PASS"
+      },
+      {
+        "path": "/realGuiVerified",
+        "equals": false,
+        "actual": false,
+        "status": "PASS"
+      },
+      {
+        "path": "/selfCheckAssertions",
+        "minimum": 46,
+        "actual": 46,
+        "status": "PASS"
+      },
+      {
+        "path": "/metadataUnchanged",
+        "equals": true,
+        "actual": true,
+        "status": "PASS"
+      }
+    ],
+    "status": "PASS"
+  },
+  "machineChecksPassed": 20,
+  "sourceReused": "Isolated previously built launcher source files matched every frozen 32cde33 tracked Launcher C#/XAML/project/config blob; no rebuild. QA runner cleanup corrected and executed on new synthetic fixtures only; first failure preserved.",
+  "firstRunCorrection": {
+    "priorScene": {
+      "id": "launcher.integrity_audit",
+      "method": "launcher.integrity_audit",
+      "capability": "issuer-pinned local resource manifest, read-only listed-file audit, actual production CLI statuses 0/4/5/6, two private NTFS junctions rejected and removed; no real client, script/key prerequisite, network, GUI or updater",
+      "status": "FAIL",
+      "reason": "RuntimeError: Owned integrity fixture junction cleanup failed"
+    },
+    "failure": "Actual scoped result and real NTFS junction rejection passed; Windows PowerShell 5 noninteractive Remove-Item requested confirmation, and the automation correctly failed cleanup.",
+    "manualCleanup": "Both owned actual junction entries verified and deleted nonrecursively; target bytes unchanged, no target directory removed.",
+    "corrected": "Automation uses validated exact junction type and path under private fixture, then System.IO.Directory.Delete(path,false); rerun actual exit/status assertions PASS. No production code changed.",
+    "firstRunnerFingerprint": {
+      "path": "tools/qa-automation100/run.py",
+      "sha256": "f31ee80a3628fe29a9d3e03f32fc9a43defdf08595c4827866f5f25dc64248a2"
+    },
+    "firstManifestFingerprint": {
+      "path": "tools/qa-automation100/scenarios.json",
+      "sha256": "b94e7899d89f1297b13ceb7d36a6e84421a63cd99e20b51d71f1acffc9d47614"
+    }
+  },
+  "evidenceBase": ".git/verify/launcher-audit-9f493d5",
+  "evidence": [
+    {
+      "run": "execution-automation-integrity",
+      "reportSha256": "4f29629c60acedaa462401c51dc616381a9154fe2f216dc2b5c8748de126f691",
+      "logs": [
+        {
+          "path": "logs/integrity-default-unconfigured.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "logs/integrity-difference-and-junction.log",
+          "sha256": "70e86be5fcdab3de214f1b02922999b4c8e2d1f90914560b7a34bea0b375dc2e",
+          "bytes": 586
+        },
+        {
+          "path": "logs/integrity-junction-create.log",
+          "sha256": "56d223acd9d02d21b78749e3166032650728d0da33dac757cba2c6aba6f14b27",
+          "bytes": 27
+        },
+        {
+          "path": "logs/integrity-junction-remove.log",
+          "sha256": "fab506b323a12a903a37b4591a8d901fb237aa981e9d19791f2c9fb51f397914",
+          "bytes": 442
+        },
+        {
+          "path": "logs/integrity-linked-media-root.log",
+          "sha256": "0b59223e979bfba907b9b06bc9a0c4ea70f0a9c63a2a40b0751b459a9578a98d",
+          "bytes": 31
+        },
+        {
+          "path": "logs/integrity-selfcheck.log",
+          "sha256": "b8c2e82a00c2db730ac0ce1527d7d761c2f45c1cb8b670db08ea0e337f4b1fca",
+          "bytes": 101
+        },
+        {
+          "path": "logs/integrity-valid-scoped.log",
+          "sha256": "90c5f9604e45f302437c9b7059516cd7799fff87a38d93724f715dc01bb2e4f8",
+          "bytes": 355
+        }
+      ]
+    },
+    {
+      "run": "execution-automation-integrity-retry",
+      "reportSha256": "9cf67f672531eccbce96e724b2ea3a6a9ad6d153131cdb5fedec5f98d6627b9c",
+      "logs": [
+        {
+          "path": "logs/integrity-bad-publisher-pin.log",
+          "sha256": "5f1a5bd45c372684c96bbae786b494aef25d688cee2f0af59aad08303cecb9ed",
+          "bytes": 40
+        },
+        {
+          "path": "logs/integrity-default-unconfigured.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "logs/integrity-difference-and-junction.log",
+          "sha256": "70e86be5fcdab3de214f1b02922999b4c8e2d1f90914560b7a34bea0b375dc2e",
+          "bytes": 586
+        },
+        {
+          "path": "logs/integrity-junction-create.log",
+          "sha256": "56d223acd9d02d21b78749e3166032650728d0da33dac757cba2c6aba6f14b27",
+          "bytes": 27
+        },
+        {
+          "path": "logs/integrity-junction-remove.log",
+          "sha256": "ac10b631538dc7ff23dfdfc9edbabc007ebfd8231a9305303095240006833a43",
+          "bytes": 27
+        },
+        {
+          "path": "logs/integrity-linked-media-root.log",
+          "sha256": "0b59223e979bfba907b9b06bc9a0c4ea70f0a9c63a2a40b0751b459a9578a98d",
+          "bytes": 31
+        },
+        {
+          "path": "logs/integrity-nested-media-rejected.log",
+          "sha256": "2df7c19165a8a13b309deac51b580c2d50c801a85a893724c592b8699af500a5",
+          "bytes": 39
+        },
+        {
+          "path": "logs/integrity-selfcheck.log",
+          "sha256": "b8c2e82a00c2db730ac0ce1527d7d761c2f45c1cb8b670db08ea0e337f4b1fca",
+          "bytes": 101
+        },
+        {
+          "path": "logs/integrity-trusted-pin-invalid-traversal.log",
+          "sha256": "645086286b36f7000451230609d97d41dcaea5b06f51ec0b74916862c69f4654",
+          "bytes": 18
+        },
+        {
+          "path": "logs/integrity-trusted-pin-unapproved-path.log",
+          "sha256": "0157845cb849c33819612360edc0f30f0542640fce08c2b7bcf553a58920a590",
+          "bytes": 68
+        },
+        {
+          "path": "logs/integrity-valid-scoped.log",
+          "sha256": "90c5f9604e45f302437c9b7059516cd7799fff87a38d93724f715dc01bb2e4f8",
+          "bytes": 355
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "initialAndRetryOwnedJunctionsAbsent": true,
+    "syntheticTargetBytesPreserved": true,
+    "profilesEmpty": true,
+    "realClientTouched": false,
+    "networkOrFixedPortsUsed": false
+  }
+}

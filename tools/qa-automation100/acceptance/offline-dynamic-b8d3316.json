@@ -1,0 +1,453 @@
+{
+  "schema": "qa100-offline-dynamic-acceptance/1",
+  "observedAt": "2026-12-24T19:54:26.514155+00:00",
+  "originalResult": {
+    "path": ".git/verify/qa-automation100-20261224T195325-46290fb3/result.json",
+    "sha256": "31690d89e37de972250a3147a48b5bdb1b67bcfed449d9e0b8cd5b95b371e5cd"
+  },
+  "build": {
+    "commit": "b8d331663eaf326ed9552feb4c611ff0ba75de72",
+    "tree": "3843a69dc8e675557e4aa6e33122331c29270d60",
+    "sdk": "10.0.405",
+    "projects": {
+      "launcher": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-launcher.log",
+        "project": "Launcher/Elf.csproj"
+      },
+      "dynamic": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-dynamic.log",
+        "project": "tools/verify-server-v4.tests/VerifyServerV4.csproj"
+      },
+      "gm": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-gm.log",
+        "project": "GmWeb/GmWeb.csproj"
+      },
+      "batch": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-batch.log",
+        "project": "tools/verify-gm-v4.batch.tests/VerifyBatchPlan.csproj"
+      }
+    },
+    "fingerprints": {
+      "manifest": {
+        "path": "tools/qa-automation100/scenarios.json",
+        "sha256": "cb32bd8c9f5d894b1bfd1ea5f8a00541b87a32fe04354500b72d9a3456f70e0f"
+      },
+      "runner": {
+        "path": "tools/qa-automation100/run.py",
+        "sha256": "942bb14fe4e29bcadceeeffb9358f7bd4b20919eac3afc3a4badafdd4bfb240a"
+      },
+      "launcher": {
+        "path": "Launcher/bin/Release/net10.0-windows/DnfBridge.dll",
+        "sha256": "f243a17cb3657cb009d1408c99fca10fd34581150e2f64141f6dd30dd42da7fc"
+      },
+      "dynamic": {
+        "path": "tools/verify-server-v4.tests/bin/Release/net10.0/VerifyServerV4.dll",
+        "sha256": "df23ef546d096efb08fa3e7b9910bec6fc09112c0d73bc5ccca05bbac413dc90"
+      },
+      "gm": {
+        "path": "GmWeb/bin/Release/net10.0/GmWeb.dll",
+        "sha256": "74f3d6add9ae70b8a5f02148b8096c88556da3b6a160446180bccd8c5922a418"
+      },
+      "batch": {
+        "path": "tools/verify-gm-v4.batch.tests/bin/Release/net10.0/VerifyBatchPlan.dll",
+        "sha256": "af4e9d2512ac3eac51ff2855e8cd650f1dedd9bc029ec1cf069a0fa8e0a0732b"
+      }
+    }
+  },
+  "scope": "offline-dynamic",
+  "status": "BLOCKED",
+  "selectedAutomationStatus": "PASS",
+  "serverAutomationStatus": "BLOCKED",
+  "runnerExitCode": 2,
+  "scenarios": [
+    {
+      "id": "launcher.offline",
+      "method": "launcher.offline",
+      "capability": "WPF constructor/prelaunch validation only",
+      "status": "PASS",
+      "observed": {
+        "exitCode": 0,
+        "completed": 3,
+        "profileUnchanged": true,
+        "logs": [
+          "logs/launcher-check-launch-errors.log",
+          "logs/launcher-check.log",
+          "logs/launcher-check-v4.log"
+        ],
+        "graphicalGame": false
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/completed",
+          "equals": 3,
+          "actual": 3,
+          "status": "PASS"
+        },
+        {
+          "path": "/profileUnchanged",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "launcher.ordered_patch",
+      "method": "launcher.ordered_patch",
+      "capability": "format 2 local pinned-hash preview and ordered copy publication; synthetic file fixture, no real client",
+      "status": "PASS",
+      "observed": {
+        "logs": [
+          "logs/ordered-patch-selfcheck.log",
+          "logs/ordered-patch-default-no-source.log",
+          "logs/ordered-patch-preview.log",
+          "logs/ordered-patch-late-corruption.log",
+          "logs/ordered-patch-apply.log",
+          "logs/ordered-patch-already-matches.log"
+        ],
+        "selfCheckExitCode": 0,
+        "defaultSourceDisabled": true,
+        "previewExitCode": 0,
+        "previewVerified": true,
+        "lateCorruptionExitCode": 4,
+        "lateCorruptionRejected": true,
+        "applyExitCode": 0,
+        "receiptVerified": true,
+        "alreadyMatchesExitCode": 0,
+        "alreadyMatchesVerified": true,
+        "originalUnchanged": true,
+        "realClientModified": false
+      },
+      "expectations": [
+        {
+          "path": "/selfCheckExitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/defaultSourceDisabled",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/previewExitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/previewVerified",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/lateCorruptionExitCode",
+          "equals": 4,
+          "actual": 4,
+          "status": "PASS"
+        },
+        {
+          "path": "/lateCorruptionRejected",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/applyExitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/receiptVerified",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/alreadyMatchesExitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/alreadyMatchesVerified",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/originalUnchanged",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/realClientModified",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "server.dynamic",
+      "method": "server.dynamic",
+      "capability": "server dynamic loopback and concurrency regression",
+      "status": "PASS",
+      "observed": {
+        "exitCode": 0,
+        "logs": [
+          "logs/server-53.log"
+        ],
+        "assertions": 53
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/assertions",
+          "minimum": 53,
+          "actual": 53,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "gm.permissions",
+      "method": "gm.permissions",
+      "capability": "real GM HTTP against isolated synthetic IPC",
+      "status": "PASS",
+      "observed": {
+        "exitCode": 0,
+        "logs": [
+          "logs/gm-40.log"
+        ],
+        "passLines": 40,
+        "summary": true
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/passLines",
+          "minimum": 40,
+          "actual": 40,
+          "status": "PASS"
+        },
+        {
+          "path": "/summary",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "gm.batch_plan",
+      "method": "gm.batch_plan",
+      "capability": "isolated real production planner validation; no Web/IPC delivery, grant execution or persistent idempotency",
+      "status": "PASS",
+      "observed": {
+        "exitCode": 0,
+        "logs": [
+          "logs/gm-batch-plan.log"
+        ],
+        "checks": 30,
+        "planningOnly": true,
+        "grantDeliveryVerified": false
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/checks",
+          "minimum": 30,
+          "actual": 30,
+          "status": "PASS"
+        },
+        {
+          "path": "/planningOnly",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/grantDeliveryVerified",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "postgres.multiplayer",
+      "method": "postgres.multiplayer",
+      "capability": "seven existing server suites on disposable file and local PostgreSQL stores",
+      "status": "BLOCKED",
+      "reason": "Not run in offline-dynamic scope; no result inferred for this scenario"
+    },
+    {
+      "id": "postgres.backup_restore",
+      "method": "postgres.backup_restore",
+      "capability": "actual CLI backup integrity and restore into a fresh cluster",
+      "status": "BLOCKED",
+      "reason": "Not run in offline-dynamic scope; no result inferred for this scenario"
+    },
+    {
+      "id": "server.http_gm_persistence",
+      "method": "server.http_gm_persistence",
+      "capability": "real isolated server + GM + PostgreSQL; fixed loopback ports require coordination",
+      "status": "BLOCKED",
+      "reason": "Not run in offline-dynamic scope; no result inferred for this scenario"
+    },
+    {
+      "id": "client.real_scene",
+      "method": "client.real_scene",
+      "capability": "requires a legitimate matching client adapter/user-approved real client observation; not available",
+      "status": "BLOCKED",
+      "reason": "No legitimate V34.1.6.0 client driver observed. Real UI/role/town/dungeon not verified; Windows 740 was last observed."
+    }
+  ],
+  "realClientVerified": false,
+  "evidenceLogs": [
+    {
+      "path": "logs/build-batch.log",
+      "sha256": "e7e3dfb0d2fa56510a581dce40fd2016517cefe3c8cec407ebe869372d3e9c47",
+      "bytes": 66
+    },
+    {
+      "path": "logs/build-dynamic.log",
+      "sha256": "064a2b11e2ca7584cd5a23d3df1913ae9e50dfa5306d3294d53a62854d0a6b28",
+      "bytes": 557560
+    },
+    {
+      "path": "logs/build-gm.log",
+      "sha256": "74450093a23928e44c4d04b610688c871812d5245c7adfdee915bb9f538dc318",
+      "bytes": 227962
+    },
+    {
+      "path": "logs/build-launcher.log",
+      "sha256": "f0e6071a23f50e45a7554dc37207f9d08feeb7362f9ecf8f7e6d4a6d05cf961a",
+      "bytes": 66
+    },
+    {
+      "path": "logs/checkout.log",
+      "sha256": "adbf8e07039e267d9cb4846d61302da2c74c925ac7699250241526b4a82cf0a5",
+      "bytes": 101
+    },
+    {
+      "path": "logs/clone.log",
+      "sha256": "93c6eb52a0bcc98b7f273fdaafcde582ccda2044c53b83ed973b7c6e02112bab",
+      "bytes": 128
+    },
+    {
+      "path": "logs/gm-40.log",
+      "sha256": "b84b96c337574d085c9096d758e3a858e6cf303fb1ff4fec560f176f4e266236",
+      "bytes": 2941
+    },
+    {
+      "path": "logs/gm-batch-plan.log",
+      "sha256": "a609fb7f20a19df1434aa266747550b7aad1c9f4b71b6001c91d17fbc3878360",
+      "bytes": 138
+    },
+    {
+      "path": "logs/launcher-check-launch-errors.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/launcher-check-v4.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/launcher-check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/ordered-patch-already-matches.log",
+      "sha256": "5f6d7d85291c5a558eb69f4b9465a52a7d4c99593268e970305c6c44aab7c367",
+      "bytes": 148
+    },
+    {
+      "path": "logs/ordered-patch-apply.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/ordered-patch-default-no-source.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/ordered-patch-late-corruption.log",
+      "sha256": "612af6b7a01d47f2ff9bc791c742203a684362dc821050a5963779865d63d93f",
+      "bytes": 40
+    },
+    {
+      "path": "logs/ordered-patch-preview.log",
+      "sha256": "4d8bca7b5b536c25d93f5adb7606faa2b5a7e6073645e3c0f3a40e452c771c4d",
+      "bytes": 153
+    },
+    {
+      "path": "logs/ordered-patch-selfcheck.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/server-53.log",
+      "sha256": "f505136270d678909e9c8d6d9e270e26786a2669df795d2cfad42e21ca0c5207",
+      "bytes": 1481
+    }
+  ],
+  "cleanup": {
+    "fixedPortTestsRun": false,
+    "pgTestsRun": false,
+    "temporaryCredentialOrPidFilesRemaining": 0,
+    "evidenceHashesVerified": 18
+  },
+  "standaloneLauncherZip": {
+    "path": "artifacts/ElfPoem-100-Launcher-V4-preview-b8d3316.zip",
+    "sha256": "79eecd1dc87a219805f9cf7945521d13faa8c9a20d5e0720fb273d73b8f4b671",
+    "bytes": 126692,
+    "entries": 6,
+    "crcVerified": true,
+    "archivedSelfChecksExitCodes": [
+      0,
+      0,
+      0
+    ]
+  },
+  "runnerMaintenanceNote": "After the run, a frozen-source entry point flag guard was added to prevent older unsupported WinExe command arguments from opening a GUI. It was verified by pure self-check and frozen-source inspection; the original full fast-suite evidence retains the runner SHA that actually executed."
+}

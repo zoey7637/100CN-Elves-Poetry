@@ -46,20 +46,7 @@ public static class Program
 					throw new ArgumentException("--game-ip invalid IP address: " + args[num2 + 1]);
 				}
 				appConfig.PublicAddress = text2;
-                // Direct LAN launches should use the same local IP as the launcher.
-                // Keep explicit overrides and the loopback default for other installations.
-                string lanFile = Path.Combine(root, "server-ip.txt");
-                if (text == "run" && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DNF100_AUTH_BIND"))
-                    && File.Exists(lanFile) && File.ReadAllText(lanFile).Trim() == text2
-                    && IPAddress.Parse(text2).GetAddressBytes() is [192,168,_,_] or [10,_,_,_] or [172,>=16 and <=31,_,_]
-                    && System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
-                        .Where(n => n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up)
-                        .SelectMany(n => n.GetIPProperties().UnicastAddresses).Any(a => a.Address.ToString() == text2))
-                {
-                    Environment.SetEnvironmentVariable("DNF100_AUTH_BIND", text2);
-                    fileLog.Write("config auth bind from local server-ip.txt=" + text2);
-                }
-				fileLog.Write("config game-ip override public=" + appConfig.PublicAddress);
+                fileLog.Write("config game-ip override public=" + appConfig.PublicAddress);
 			}
 			switch (text)
 			{
@@ -76,6 +63,8 @@ public static class Program
 				return Preflight(root, appConfig, fileLog);
 			case "initialize-db":
 			{
+                Directory.CreateDirectory(Path.Combine(root,"state"));
+                using var migrationInstance=new FileStream(Path.Combine(root,"state","server.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
 				CharStore charStore3 = new CharStore(appConfig, fileLog, root);
 				var (flag2, text4) = charStore3.InitializeDb();
 				fileLog.Write("initialize-db " + (flag2 ? "PASS " : "FAIL ") + text4 + " backend=" + charStore3.Backend);
@@ -96,8 +85,11 @@ public static class Program
 					Console.WriteLine("usage: create-account <account> <password> [--root <dir>]");
 					return 1;
 				}
-				CharStore charStore = new CharStore(appConfig, fileLog, root);
-				charStore.CreateAccount(array[1], array[2]);
+                Directory.CreateDirectory(Path.Combine(root,"state"));
+                using var accountInstance=new FileStream(Path.Combine(root,"state","server.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
+                CharStore charStore = new CharStore(appConfig, fileLog, root);
+                if (!charStore.CreateAccount(array[1],array[2]))
+                    throw new InvalidOperationException("Account already exists; password was not changed.");
 				fileLog.Write("create-account " + array[1] + " backend=" + charStore.Backend);
 				return 0;
 			}
@@ -127,9 +119,17 @@ public static class Program
 	private static async Task<int> RunAsync(string root, AppConfig cfg, FileLog log)
 	{
 		Directory.CreateDirectory(Path.Combine(root, "state"));
-		File.WriteAllText(PidPath(root), Environment.ProcessId.ToString());
+		using var instance = new FileStream(Path.Combine(root,"state","server.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        File.Delete(ReadyPath(root));
+        var bind = IPAddress.Parse(Environment.GetEnvironmentVariable("ELF_BIND") ?? "127.0.0.1");
+        if (bind.AddressFamily != AddressFamily.InterNetwork || !IPAddress.TryParse(cfg.PublicAddress,out var advertised) || advertised.AddressFamily != AddressFamily.InterNetwork ||
+            (!IPAddress.IsLoopback(bind) && (advertised.Equals(IPAddress.Any) || IPAddress.IsLoopback(advertised))))
+            throw new InvalidDataException("Set publicAddress to the server IPv4 before remote use.");
+        File.WriteAllText(PidPath(root), Environment.ProcessId.ToString());
 		PvfResources.Initialize(cfg, log, root);
 		CharStore charStore = new CharStore(cfg, log, root);
+        if (charStore.PostgresUp && !charStore.ValidateDb().Ok)
+            throw new InvalidDataException("PostgreSQL credential schema not ready; run initialize-db on the intended database before starting.");
 		// 点券是账号级的：启动时把同一账号下各角色的余额对齐成该账号最大值（幂等）。
 		charStore.AlignAccountCera();
 		// File mode must not retry an unavailable database for each warmup module.
@@ -170,7 +170,12 @@ public static class Program
 		PvfResources.ReleaseArchive();
 		ChannelTable channelTable = ChannelTable.Load(Path.Combine(root, cfg.ChannelScriptPath), log);
 		log.Write($"freshroot starting backend={charStore.Backend} channels={channelTable.Channels.Count} endpoints={channelTable.Endpoints.Count} channelPort={cfg.ChannelPort} gamePort={cfg.GamePort} public={cfg.PublicAddress}");
-		TcpListener channelListener = new TcpListener(IPAddress.Any, cfg.ChannelPort);
+		if(cfg.GamePort != 10019 || cfg.ChannelPort != 7001) throw new InvalidDataException("Launcher v3 expects channelPort=7001 and gamePort=10019.");
+        var ports=channelTable.Endpoints.Select(e=>e.Port).Append(cfg.GamePort).ToHashSet();
+        if (ports.Contains(cfg.RelayPort) || ports.Contains(cfg.ChannelPort) || ports.Contains(AuthHttpHost.Port) ||
+            cfg.RelayPort==cfg.ChannelPort || cfg.RelayPort==AuthHttpHost.Port)
+            throw new InvalidDataException("Listener port conflict. For s100 select a separate relayPort outside game ports.");
+        TcpListener channelListener = new TcpListener(bind, cfg.ChannelPort);
 		channelListener.Start();
 		int[] array = (from p in channelTable.Endpoints.Select((ChannelTable.ChanEndpoint e) => e.Port).Append(cfg.GamePort).Distinct()
 			orderby p
@@ -181,25 +186,25 @@ public static class Program
 		{
 			try
 			{
-				TcpListener tcpListener = new TcpListener(IPAddress.Any, num2);
+				TcpListener tcpListener = new TcpListener(bind, num2);
 				tcpListener.Start();
 				gameListeners.Add(tcpListener);
 			}
 			catch (Exception ex)
 			{
-				log.Write($"DIAG game listener port={num2} failed: {ex.Message}");
+				throw new IOException($"Game listener {num2} unavailable; not ready.",ex);
 			}
 		}
 		log.Write($"freshroot game listeners={gameListeners.Count} ports={string.Join(",", gameListeners.Select((TcpListener l) => ((IPEndPoint)l.LocalEndpoint).Port))}");
 		channelTable.SetBoundGamePorts(gameListeners.Select(l => ((IPEndPoint)l.LocalEndpoint).Port));
 		if (cfg.RelayPort == cfg.ChannelPort || array.Contains(cfg.RelayPort))
             throw new InvalidOperationException("Relay port must be separate from channel and game ports");
-        TcpListener relayListener = new TcpListener(IPAddress.Any, cfg.RelayPort);
+        TcpListener relayListener = new TcpListener(bind, cfg.RelayPort);
         relayListener.Start();
         log.Write($"freshroot native relay listening port={cfg.RelayPort}");
-        File.WriteAllText(ReadyPath(root), DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString());
+        
 		log.Write("DIAG town-avatar-summary=dynamic-v4 initial-room-refresh=full-scene-ready actor-name=selected-character gifts=pvf-catalog-v1");
-        log.Write("freshroot ready");
+        
 		CancellationTokenSource cts = new CancellationTokenSource();
 		try
 		{
@@ -211,39 +216,38 @@ public static class Program
 			ChannelServer channelServer = new ChannelServer(cfg, channelTable, log, (ChanDef _) => 0u);
 			AuthPending pending = new AuthPending();
 			GameServer game = new GameServer(cfg, charStore, log, pending, channelTable, new ChannelHandoff(log));
-			game.StartAuctionBot();
-			AuthHttpHost authHost = new AuthHttpHost(charStore, log, pending, game);
-			Task task = authHost.RunAsync(cts.Token);
+			game.StartAuctionBot(cts.Token);
+			AuthHttpHost authHost = new AuthHttpHost(charStore, log, pending, game, cfg);
+			authHost.Bind(bind); 
+            Task task = authHost.RunAsync(cts.Token);
 			GmApplication app = new GmApplication(charStore, game, log);
 			GmPipeHost gmHost = new GmPipeHost(root, app, log);
 			gmHost.Start();
 			Task relayTask = game.RunRelayAsync(relayListener, cts.Token);
 			Task task2 = channelServer.RunAsync(channelListener, cts.Token);
 			Task[] second = gameListeners.Select((TcpListener l) => game.RunAsync(l, cts.Token)).ToArray();
-			try
-			{
-				await Task.WhenAll(new Task[3] { task2, task, relayTask }.Concat(second));
-			}
-			catch (OperationCanceledException)
-			{
-			}
-			authHost.Stop();
-			await gmHost.StopAsync();
-			channelListener.Stop();
-            relayListener.Stop();
-			foreach (TcpListener item in gameListeners)
-			{
-				item.Stop();
-			}
-			try
-			{
-				File.Delete(ReadyPath(root));
-			}
-			catch
-			{
-			}
-			log.Write("freshroot stopped");
-			return 0;
+            using var term = OperatingSystem.IsLinux() ? System.Runtime.InteropServices.PosixSignalRegistration.Create(
+                System.Runtime.InteropServices.PosixSignal.SIGTERM, ctx=>{ctx.Cancel=true;cts.Cancel();}) : null;
+            var running = new Task[] {task2,task,relayTask}.Concat(second).ToArray();
+            bool shutdownFault=false;
+            try
+            {
+                File.WriteAllText(ReadyPath(root), DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString());
+                log.Write("freshroot ready");
+                await Task.WhenAny(running);
+                shutdownFault=!cts.IsCancellationRequested;
+                if(shutdownFault)log.Write("shutdown: listener ended unexpectedly");
+            }
+            catch(Exception ex) { shutdownFault=true;log.Write("shutdown: "+ex.GetType().Name); }
+            finally
+            {
+                // Stop accepting and revoke readiness before waiting for the
+                // real handler tasks; keep server.lock for the whole drain.
+                cts.Cancel();
+                try { File.Delete(ReadyPath(root)); } catch { shutdownFault=true; }
+            }
+            return await FinishRuntimeAsync(log,charStore,game,channelServer,authHost,gmHost,cts,running,
+                new[]{channelListener,relayListener}.Concat(gameListeners).ToArray(),shutdownFault);
 		}
 		finally
 		{
@@ -253,6 +257,50 @@ public static class Program
 			}
 		}
 	}
+
+    // Same orchestration is exercised on dynamically bound test listeners.
+    // The enclosing RunAsync owns server.lock and readiness publication.
+    internal static async Task<int> FinishRuntimeAsync(FileLog log,CharStore charStore,GameServer game,
+        ChannelServer channelServer,AuthHttpHost authHost,GmPipeHost gmHost,CancellationTokenSource cts,
+        Task[] running,TcpListener[] listeners,bool shutdownFault=false)
+    {
+        cts.Cancel();
+        var gmDrain=gmHost.StopAsync();
+        var accepting=Task.WhenAll(running);
+        await WaitForShutdownAsync(accepting,log,"accept-loops");
+        if(accepting.IsFaulted)shutdownFault=true;
+        authHost.Stop();
+        foreach(var listener in listeners)listener.Stop();
+        // All accept loops are finished, so no new handlers are admitted.
+        var connections=Task.WhenAll(game.DrainConnectionsAsync(),channelServer.DrainConnectionsAsync(),authHost.DrainConnectionsAsync(),gmDrain);
+        await WaitForShutdownAsync(connections,log,"connections");
+        if(connections.IsFaulted||game.LifecycleFaulted||channelServer.LifecycleFaulted||authHost.LifecycleFaulted||game.HasUnreleasedConnections)shutdownFault=true;
+        // Existing raid-sale/duel timers may legally perform final settlement.
+        // Wait for them (and the canceled auction bot) after all producers stop.
+        var background=game.DrainBackgroundAsync();
+        await WaitForShutdownAsync(background,log,"background");
+        if(background.IsFaulted||game.LifecycleFaulted||charStore.PersistenceFaulted)shutdownFault=true;
+        if(shutdownFault)
+        {
+            log.Write("freshroot stop completed with errors; persistence or lifecycle not fully confirmed");
+            return 2;
+        }
+        log.Write("freshroot stopped");
+        return 0;
+    }
+
+    // No timeout-based process termination. Report pending phases and keep
+    // waiting for the actual task; the normal stop remains cooperative.
+    private static async Task WaitForShutdownAsync(Task work,FileLog log,string phase)
+    {
+        while(!work.IsCompleted)
+        {
+            if(await Task.WhenAny(work,Task.Delay(TimeSpan.FromSeconds(5)))!=work)
+                log.Write("shutdown pending phase="+phase);
+        }
+        try { await work; }
+        catch(Exception ex) { log.Write("shutdown phase failed "+phase+" "+ex.GetType().Name); }
+    }
 
 	private static int Start(string root, FileLog log)
 	{
@@ -356,11 +404,13 @@ public static class Program
 		ChannelTable channelTable = ChannelTable.Load(Path.Combine(root, cfg.ChannelScriptPath), log);
 		Check("config", ok: true, $"channel={cfg.ChannelPort} game={cfg.GamePort} public={cfg.PublicAddress}");
 		Check("channel-script", channelTable.Channels.Count > 0, $"channels={channelTable.Channels.Count} endpoints={channelTable.Endpoints.Count}");
-		Check("channel-port-free", PortFree(cfg.ChannelPort), "port " + cfg.ChannelPort);
+		Check("auth-port-free",PortFree(AuthHttpHost.Port),"port "+AuthHttpHost.Port);
+        foreach(int p in channelTable.Endpoints.Select(x=>x.Port).Distinct().Where(p=>p!=cfg.GamePort))Check("endpoint-free",p!=cfg.RelayPort && PortFree(p),"port "+p);
+        Check("channel-port-free", PortFree(cfg.ChannelPort), "port " + cfg.ChannelPort);
 		Check("game-port-free", PortFree(cfg.GamePort), "port " + cfg.GamePort);
         Check("relay-port-free", PortFree(cfg.RelayPort), "port " + cfg.RelayPort);
 		CharStore charStore = new CharStore(cfg, log, root);
-		Check("postgres", charStore.PostgresUp, "backend=" + charStore.Backend + (charStore.PostgresUp ? "" : " (file fallback active; initialize-db needs a real Postgres)"));
+		Check("storage", charStore.PostgresUp || Environment.GetEnvironmentVariable("ELF_STORE")!="postgres", "backend=" + charStore.Backend + (charStore.PostgresUp ? "" : " (file fallback active; initialize-db needs a real Postgres)"));
 		return (fails != 0) ? 1 : 0;
 		void Check(string name, bool ok, string detail)
 		{

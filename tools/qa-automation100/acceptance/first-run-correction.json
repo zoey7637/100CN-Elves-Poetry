@@ -1,0 +1,67 @@
+{
+  "schema": "qa100-acceptance-correction/1",
+  "originalResult": {
+    "path": ".git/verify/qa-automation100-20261224T193258-bbef6bf5/result.json",
+    "sha256": "020d01fa985ea6985ea1faf35d19d900a4282dbe9be0e325a78a431268f86e8d"
+  },
+  "originalResultPreserved": true,
+  "commit": "85c50cdaa687646a6c844fcca0da7ba1cbd5cf6f",
+  "originalOverall": "FAIL",
+  "originalServerStatus": "FAIL",
+  "runnerExitCode": 1,
+  "firstScenarioStatuses": [
+    {
+      "id": "launcher.offline",
+      "status": "PASS"
+    },
+    {
+      "id": "server.dynamic",
+      "status": "PASS"
+    },
+    {
+      "id": "gm.permissions",
+      "status": "PASS"
+    },
+    {
+      "id": "postgres.multiplayer",
+      "status": "FAIL"
+    },
+    {
+      "id": "postgres.backup_restore",
+      "status": "PASS"
+    },
+    {
+      "id": "server.http_gm_persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "client.real_scene",
+      "status": "BLOCKED"
+    }
+  ],
+  "falseNegative": {
+    "suite": "MultiplayerThirdChecks",
+    "actualExitCode": 0,
+    "assertionsObserved": 4953,
+    "incorrectHistoricalMinimum": 4989,
+    "initialRunnerStatus": "FAIL",
+    "log": "logs/MultiplayerThirdChecks.log",
+    "logSha256": "16ee95680848157ccc6272e75f30fd34163aef7485c4ae48ce70c0befd4ed94b",
+    "cause": "The test covers variable-length routes in Ruby tower. Both file and PostgreSQL branches completed all six named stages and the 60-floor route; comparing the total dynamic assertion count against a prior run was an invalid completion criterion."
+  },
+  "correctedRule": "Require exact successful exit, positive observed assertion total, both backend markers, and every stable business completion stage in each branch. A missing Ruby stage fails even with a larger assertion count.",
+  "rerun": {
+    "originalResult": ".git/verify/qa-automation100-20261224T193620-38dc320f/result.json",
+    "sha256": "362ec626483de971311aadd6e65e75e0b1aa2a8423b22bd693be089762d0dc8f",
+    "actualExitCode": 0,
+    "observedAssertions": 4969,
+    "missingStages": {
+      "file": [],
+      "PostgreSQL": []
+    },
+    "status": "PASS",
+    "overall": "BLOCKED",
+    "serverAutomationStatus": "PASS",
+    "runnerExitCode": 2
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "realms": [
+    {"name": "本机测试", "host": "127.0.0.1", "notice": "云联机候选测试版；仅供受控测试。", "maintenance": false}
+  ]
+}

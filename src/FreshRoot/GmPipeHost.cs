@@ -159,17 +159,13 @@ public sealed class GmPipeHost
 		try
 		{
 			socket.Bind(new UnixDomainSocketEndPoint(path));
+			File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
 			socket.Listen(1);
 		}
 		catch (Exception ex)
 		{
 			_log.Write("gm socket unavailable: " + ex.Message);
 			return;
-		}
-		if (!OperatingSystem.IsWindows())
-		{
-			try { File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite); }
-			catch { }
 		}
 		_log.Write("gm pipe listening name=" + Path.GetFileName(path) + " platform=unix");
 		try
@@ -216,7 +212,7 @@ public sealed class GmPipeHost
 		{
 			object? data = await _app.Dispatch(gmRequest.Operation, gmRequest.Payload.Clone());
 			// Keep polling quiet without suppressing errors or successful changes.
-			if (gmRequest.Operation is not ("status" or "characters" or "events-status"))
+			if (gmRequest.Operation is not ("status" or "characters" or "events-status" or "dashboard-aggregate" or "audit-redacted-sample"))
 				_log.Write("gm " + gmRequest.Operation + " ok");
 			value = new GmReply(Success: true, data, null);
 		}

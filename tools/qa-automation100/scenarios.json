@@ -1,0 +1,861 @@
+{
+  "format": 1,
+  "target": {
+    "game_id": "dnf",
+    "game_version": "V34.1.6.0 (100)",
+    "backend": "local-server-and-fixtures",
+    "driver_id": null,
+    "real_client_driver_supported": false
+  },
+  "steps": [
+    {
+      "id": "launcher.offline",
+      "method": "launcher.offline",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/completed",
+          "equals": 3
+        },
+        {
+          "path": "/profileUnchanged",
+          "equals": true
+        }
+      ],
+      "capability": "WPF constructor/prelaunch validation only"
+    },
+    {
+      "id": "launcher.safe_update_policy",
+      "method": "launcher.safe_update_policy",
+      "capability": "Obsoletes ordered mixed protected-file update. Actual combined offline checks with synthetic NPK-only verified fixtures, all four old/write CLI refused before access; no real production trust, remote update, client or GUI.",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/selfChecks",
+          "equals": 8
+        },
+        {
+          "path": "/policyDenials",
+          "equals": 8
+        },
+        {
+          "path": "/absentInputsUnchanged",
+          "equals": true
+        },
+        {
+          "path": "/profileUnchanged",
+          "equals": true
+        },
+        {
+          "path": "/legacyMixedWriteObsolete",
+          "equals": true
+        },
+        {
+          "path": "/realClientModified",
+          "equals": false
+        },
+        {
+          "path": "/realGuiVerified",
+          "equals": false
+        },
+        {
+          "path": "/assertionCounts/--check-combined-update-policy",
+          "minimum": 35
+        },
+        {
+          "path": "/assertionCounts/--check-launch-diagnostics",
+          "minimum": 38
+        },
+        {
+          "path": "/assertionCounts/--check-realm-refresh",
+          "minimum": 42
+        },
+        {
+          "path": "/assertionCounts/--check-client-layout",
+          "minimum": 66
+        },
+        {
+          "path": "/assertionCounts/--check-publisher-checkpoint",
+          "minimum": 118
+        },
+        {
+          "path": "/assertionCounts/--check-signed-npk-repair",
+          "minimum": 81
+        },
+        {
+          "path": "/assertionCounts/--check-publisher-signatures",
+          "minimum": 111
+        },
+        {
+          "path": "/assertionCounts/--check-npk-repair",
+          "minimum": 74
+        }
+      ]
+    },
+    {
+      "id": "launcher.integrity_audit",
+      "method": "launcher.integrity_audit",
+      "capability": "issuer-pinned local resource manifest, read-only listed-file audit, actual production CLI statuses 0/4/5/6, two private NTFS junctions rejected and removed; no real client, script/key prerequisite, network, GUI or updater",
+      "expectation": [
+        {
+          "path": "/selfCheckExitCode",
+          "equals": 0
+        },
+        {
+          "path": "/defaultSourceExitCode",
+          "equals": 5
+        },
+        {
+          "path": "/validExitCode",
+          "equals": 0
+        },
+        {
+          "path": "/validScopeVerified",
+          "equals": true
+        },
+        {
+          "path": "/differenceExitCode",
+          "equals": 6
+        },
+        {
+          "path": "/differenceVerified",
+          "equals": true
+        },
+        {
+          "path": "/linkedMediaExitCode",
+          "equals": 4
+        },
+        {
+          "path": "/badPinExitCode",
+          "equals": 4
+        },
+        {
+          "path": "/traversalExitCode",
+          "equals": 4
+        },
+        {
+          "path": "/unapprovedEntryExitCode",
+          "equals": 4
+        },
+        {
+          "path": "/nestedMediaExitCode",
+          "equals": 4
+        },
+        {
+          "path": "/junctionsVerified",
+          "equals": true
+        },
+        {
+          "path": "/junctionsRemoved",
+          "equals": true
+        },
+        {
+          "path": "/sourceUnchanged",
+          "equals": true
+        },
+        {
+          "path": "/profileUnchanged",
+          "equals": true
+        },
+        {
+          "path": "/scriptAndKeyNotRequested",
+          "equals": true
+        },
+        {
+          "path": "/realClientModified",
+          "equals": false
+        },
+        {
+          "path": "/realGuiVerified",
+          "equals": false
+        },
+        {
+          "path": "/selfCheckAssertions",
+          "minimum": 46
+        },
+        {
+          "path": "/metadataUnchanged",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "launcher.password_change",
+      "method": "launcher.password_change",
+      "capability": "unshown control construction, transport/policy/classification self-check; no actual user or network",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/profileUnchanged",
+          "equals": true
+        },
+        {
+          "path": "/realGuiVerified",
+          "equals": false
+        },
+        {
+          "path": "/checks",
+          "minimum": 76
+        }
+      ]
+    },
+    {
+      "id": "launcher.password_change_live",
+      "method": "launcher.password_change_live",
+      "capability": "exact frozen production DnfBridge PasswordChangeClient to actual FreshRoot on authorized 127.0.0.1:5052; new file fixture; post-success response loss injected at HTTP transport boundary, never real user or game",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/frozenBinariesMatched",
+          "equals": true
+        },
+        {
+          "path": "/registeredAndVerified",
+          "equals": true
+        },
+        {
+          "path": "/oldRejectedAndNewAccepted",
+          "equals": true
+        },
+        {
+          "path": "/unknownNoRetry",
+          "equals": true
+        },
+        {
+          "path": "/manualRevalidationAndDurability",
+          "equals": true
+        },
+        {
+          "path": "/fixtureRemoved",
+          "equals": true
+        },
+        {
+          "path": "/noPlaintext",
+          "equals": true
+        },
+        {
+          "path": "/fixedListenersReleased",
+          "equals": true
+        },
+        {
+          "path": "/realGuiVerified",
+          "equals": false
+        },
+        {
+          "path": "/checks",
+          "minimum": 23
+        }
+      ]
+    },
+    {
+      "id": "server.password_change",
+      "method": "server.password_change",
+      "capability": "actual FreshRoot credential-change file and isolated dynamic PostgreSQL test, durability, rejection, invalidation and audit",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/fileAndActualPostgres",
+          "equals": true
+        },
+        {
+          "path": "/ownedPgStopped",
+          "equals": true
+        },
+        {
+          "path": "/temporaryCredentialsRemoved",
+          "equals": true
+        },
+        {
+          "path": "/passwordChecks",
+          "minimum": 149
+        }
+      ]
+    },
+    {
+      "id": "server.dynamic",
+      "method": "server.dynamic",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/assertions",
+          "minimum": 53
+        }
+      ],
+      "capability": "server dynamic loopback and concurrency regression"
+    },
+    {
+      "id": "server.network_stability",
+      "method": "server.network_stability",
+      "capability": "actual short local three-source IPv4, dynamically allocated HTTP/game/relay transport, exact party/handoff/relay and bounded reconnect on file and isolated PostgreSQL; no WAN, GUI or duration acceptance",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/confirmedDefects",
+          "equals": 0
+        },
+        {
+          "path": "/fileAndActualPostgres",
+          "equals": true
+        },
+        {
+          "path": "/assertionLinesMatchCount",
+          "equals": true
+        },
+        {
+          "path": "/dynamicLoopbackOnly",
+          "equals": true
+        },
+        {
+          "path": "/ownedPgStopped",
+          "equals": true
+        },
+        {
+          "path": "/dynamicPortClosed",
+          "equals": true
+        },
+        {
+          "path": "/temporaryCredentialsRemoved",
+          "equals": true
+        },
+        {
+          "path": "/recoveryCleanupUsed",
+          "equals": false
+        },
+        {
+          "path": "/exactPartySeats",
+          "equals": true
+        },
+        {
+          "path": "/relayIsolationAndCleanup",
+          "equals": true
+        },
+        {
+          "path": "/oneUseHandoff",
+          "equals": true
+        },
+        {
+          "path": "/shortReconnectCleanup",
+          "equals": true
+        },
+        {
+          "path": "/hubCapacityTransfer",
+          "equals": true
+        },
+        {
+          "path": "/pgNoFileFallback",
+          "equals": true
+        },
+        {
+          "path": "/noDefects",
+          "equals": true
+        },
+        {
+          "path": "/realWanVerified",
+          "equals": false
+        },
+        {
+          "path": "/longDurationVerified",
+          "equals": false
+        },
+        {
+          "path": "/realGuiVerified",
+          "equals": false
+        },
+        {
+          "path": "/networkChecks",
+          "minimum": 241
+        }
+      ]
+    },
+    {
+      "id": "server.credentials",
+      "method": "server.credentials",
+      "capability": "persistent account ban/unban, old-schema migration, precise credential/session/ticket invalidation, failure rollback and actual isolated PostgreSQL; no password change or GUI",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/credentialChecks",
+          "minimum": 89
+        },
+        {
+          "path": "/fileAndActualPostgres",
+          "equals": true
+        },
+        {
+          "path": "/ownedPgStopped",
+          "equals": true
+        },
+        {
+          "path": "/temporaryCredentialsRemoved",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "gm.permissions",
+      "method": "gm.permissions",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/passLines",
+          "minimum": 40
+        },
+        {
+          "path": "/summary",
+          "equals": true
+        }
+      ],
+      "capability": "real GM HTTP against isolated synthetic IPC"
+    },
+    {
+      "id": "gm.batch_plan",
+      "method": "gm.batch_plan",
+      "capability": "isolated real production planner validation; no Web/IPC delivery, grant execution or persistent idempotency",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/checks",
+          "minimum": 30
+        },
+        {
+          "path": "/planningOnly",
+          "equals": true
+        },
+        {
+          "path": "/grantDeliveryVerified",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "server.batch_items",
+      "method": "server.batch_items",
+      "capability": "actual single-owner bounded six-item offline inventory grant and durable receipt, real file+isolated dynamic PostgreSQL and IPC; no real player, mail, arbitrary item, Web or GUI grant",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/assertionLinesMatchCount",
+          "equals": true
+        },
+        {
+          "path": "/fileAndActualPostgres",
+          "equals": true
+        },
+        {
+          "path": "/dynamicLoopbackOnly",
+          "equals": true
+        },
+        {
+          "path": "/ownedPgStopped",
+          "equals": true
+        },
+        {
+          "path": "/dynamicPortClosed",
+          "equals": true
+        },
+        {
+          "path": "/temporaryCredentialsRemoved",
+          "equals": true
+        },
+        {
+          "path": "/recoveryCleanupUsed",
+          "equals": false
+        },
+        {
+          "path": "/boundedWhitelist",
+          "equals": true
+        },
+        {
+          "path": "/readOnlyPreview",
+          "equals": true
+        },
+        {
+          "path": "/atomicExactlyOnce",
+          "equals": true
+        },
+        {
+          "path": "/offlineOwnerGuard",
+          "equals": true
+        },
+        {
+          "path": "/noMailOrAuctionWrites",
+          "equals": true
+        },
+        {
+          "path": "/pgAtomicMigrationAndFailureGuards",
+          "equals": true
+        },
+        {
+          "path": "/fileDamagedReceiptRejected",
+          "equals": true
+        },
+        {
+          "path": "/mailDeliveryVerified",
+          "equals": false
+        },
+        {
+          "path": "/arbitraryItemGrantVerified",
+          "equals": false
+        },
+        {
+          "path": "/webGrantVerified",
+          "equals": false
+        },
+        {
+          "path": "/realGuiVerified",
+          "equals": false
+        },
+        {
+          "path": "/batchChecks",
+          "minimum": 134
+        }
+      ]
+    },
+    {
+      "id": "gm.authoritative_preview",
+      "method": "gm.authoritative_preview",
+      "capability": "real compiled Web read-only owner IPC plus private dynamic PostgreSQL, exact current and historical preview, one explicit synthetic owner grant; zero Web grants, no production data or GUI",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/frozenBinariesMatched",
+          "equals": true
+        },
+        {
+          "path": "/dynamicLoopbackOnly",
+          "equals": true
+        },
+        {
+          "path": "/dynamicPortsClosed",
+          "equals": true
+        },
+        {
+          "path": "/temporaryCredentialsRemoved",
+          "equals": true
+        },
+        {
+          "path": "/fixtureRemoved",
+          "equals": true
+        },
+        {
+          "path": "/webGrants",
+          "equals": 0
+        },
+        {
+          "path": "/ownerFixtureGrants",
+          "equals": 1
+        },
+        {
+          "path": "/realGuiVerified",
+          "equals": false
+        },
+        {
+          "path": "/publicNetworkVerified",
+          "equals": false
+        },
+        {
+          "path": "/roleAndCatalog",
+          "equals": true
+        },
+        {
+          "path": "/readOnlyAndDenials",
+          "equals": true
+        },
+        {
+          "path": "/historicalReceipt",
+          "equals": true
+        },
+        {
+          "path": "/sessionEligibility",
+          "equals": true
+        },
+        {
+          "path": "/cleaned",
+          "equals": true
+        },
+        {
+          "path": "/assertionLinesMatchCount",
+          "equals": true
+        },
+        {
+          "path": "/webChecks",
+          "minimum": 43
+        }
+      ]
+    },
+    {
+      "id": "postgres.multiplayer",
+      "method": "postgres.multiplayer",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/suitesPassed",
+          "equals": 7
+        },
+        {
+          "path": "/pgStopped",
+          "equals": true
+        }
+      ],
+      "capability": "seven existing server suites on disposable file and local PostgreSQL stores"
+    },
+    {
+      "id": "postgres.backup_restore",
+      "method": "postgres.backup_restore",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/restoredFixture",
+          "equals": true
+        },
+        {
+          "path": "/sourcePreserved",
+          "equals": true
+        },
+        {
+          "path": "/pgStopped",
+          "equals": true
+        }
+      ],
+      "capability": "actual CLI backup integrity and restore into a fresh cluster"
+    },
+    {
+      "id": "postgres.restore_preflight",
+      "method": "postgres.restore_preflight",
+      "capability": "actual synthetic PostgreSQL archives created in one dynamic private fixture then all preflight offline, strict hash/TOC/schema/baseline/full-stream/ACL/target rejection; no actual restore, complete business recovery or real dataset; version-aware legacy 52 or receipt-table/PK/data-shape-aware 58, never claims receipt history completeness",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/assertionLinesMatchCount",
+          "equals": true
+        },
+        {
+          "path": "/dynamicLoopbackOnly",
+          "equals": true
+        },
+        {
+          "path": "/dynamicPortClosed",
+          "equals": true
+        },
+        {
+          "path": "/temporaryRootEmpty",
+          "equals": true
+        },
+        {
+          "path": "/temporaryCredentialsRemoved",
+          "equals": true
+        },
+        {
+          "path": "/recoveryCleanupUsed",
+          "equals": false
+        },
+        {
+          "path": "/archiveCoreShapeDecoded",
+          "equals": true
+        },
+        {
+          "path": "/corruptArchiveRejected",
+          "equals": true
+        },
+        {
+          "path": "/pathAclAndTargetGuard",
+          "equals": true
+        },
+        {
+          "path": "/offlineNoMutation",
+          "equals": true
+        },
+        {
+          "path": "/sourcePgStoppedBeforePreflight",
+          "equals": true
+        },
+        {
+          "path": "/privateFixtureCleaned",
+          "equals": true
+        },
+        {
+          "path": "/cliRedacted",
+          "equals": true
+        },
+        {
+          "path": "/restoreExecuted",
+          "equals": false
+        },
+        {
+          "path": "/realDatabaseAccessed",
+          "equals": false
+        },
+        {
+          "path": "/completeBusinessRecoveryVerified",
+          "equals": false
+        },
+        {
+          "path": "/preflightChecks",
+          "minimum": 52
+        },
+        {
+          "path": "/actualSyntheticPgArchiveObserved",
+          "equals": true
+        },
+        {
+          "path": "/versionedChecksSatisfied",
+          "equals": true
+        },
+        {
+          "path": "/receiptContractObserved",
+          "equals": true
+        },
+        {
+          "path": "/receiptHistoryCompletenessVerified",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "server.http_gm_persistence",
+      "method": "server.http_gm_persistence",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/httpAuth",
+          "equals": true
+        },
+        {
+          "path": "/roles",
+          "equals": 2
+        },
+        {
+          "path": "/persisted",
+          "equals": true
+        },
+        {
+          "path": "/pgStopped",
+          "equals": true
+        },
+        {
+          "path": "/fixedListenersReleased",
+          "equals": true
+        }
+      ],
+      "capability": "real isolated server + GM + PostgreSQL; fixed loopback ports require coordination"
+    },
+    {
+      "id": "gm.credentials_web",
+      "method": "gm.credentials_web",
+      "capability": "actual Web to FreshRoot and independent PG ban/unban, exact ticket/session and role verification; fixed loopback opt-in; no client GUI or grant",
+      "expectation": [
+        {
+          "path": "/exitCode",
+          "equals": 0
+        },
+        {
+          "path": "/credentialWebChecks",
+          "minimum": 51
+        },
+        {
+          "path": "/frozenBinariesMatched",
+          "equals": true
+        },
+        {
+          "path": "/ownedPgStopped",
+          "equals": true
+        },
+        {
+          "path": "/ownedChildrenStopped",
+          "equals": true
+        },
+        {
+          "path": "/fixtureRemoved",
+          "equals": true
+        },
+        {
+          "path": "/temporaryCredentialsRemoved",
+          "equals": true
+        },
+        {
+          "path": "/fixedListenersReleased",
+          "equals": true
+        },
+        {
+          "path": "/persistentBanAndUnban",
+          "equals": true
+        },
+        {
+          "path": "/oldTicketRejected",
+          "equals": true
+        },
+        {
+          "path": "/ordinaryRoleWritesRejected",
+          "equals": true
+        },
+        {
+          "path": "/realGuiVerified",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "client.real_scene",
+      "method": "client.real_scene",
+      "expectation": [
+        {
+          "path": "/clientSceneObserved",
+          "equals": true
+        },
+        {
+          "path": "/dungeonSettlementObserved",
+          "equals": true
+        }
+      ],
+      "capability": "requires a legitimate matching client adapter/user-approved real client observation; not available"
+    }
+  ]
+}

@@ -48,7 +48,7 @@ public sealed partial class GameServer {
    var affected=s.Selected.Id==raid.CharacterId?RaidSessions(s):new[]{s};
    foreach(var member in affected){
     member.Anton=null;member.RaidWaiting=false;member.AntonVisitToken=Guid.Empty;
-    var old=member.PartyId;if(old!=0){var remaining=_parties.Leave(old,member.Account);member.PartyId=0;await SendToSessionAsync(member,0,9,NativePartyRemoval(member,old),"raid-left-squad9");foreach(var entry in remaining)if(_online.TryGetValue((int)entry.Item2,out var other))await SendToSessionAsync(other,0,9,NativePartyInfo(other),"raid-remaining-squad9");}
+    var old=member.PartyId;if(old!=0){bool removed=_parties.TryLeave(old,member.Account,(uint)member.Selected.Id,out var remaining);member.PartyId=0;await SendToSessionAsync(member,0,9,NativePartyRemoval(member,old),"raid-left-squad9");if(removed)foreach(var entry in remaining)if(_online.TryGetValue((int)entry.Item2,out var other)&&other.Account==entry.Item1&&other.PartyId==old)await SendToSessionAsync(other,0,9,NativePartyInfo(other),"raid-remaining-squad9");}
     await SendToSessionAsync(member,0,578,AntonPackets.ModifyRemove(raid.Id),"raid-removed578");
    }
    foreach(var key in _raidInvites.Where(x=>x.Value.Raid==raid).Select(x=>x.Key).ToArray())_raidInvites.Remove(key);
@@ -109,10 +109,10 @@ public sealed partial class GameServer {
    var leader=invitation.Application?to:from;var applicant=invitation.Application?from:to;var raid=invitation.Raid;
    if(leader.Anton!=raid||raid.CharacterId!=leader.Selected.Id||raid.State!=AntonState.Recruiting||applicant.Anton!=null||applicant.PartyId!=0||RaidRoster(leader).Length>=RaidCapacity(leader))return;
    // A raid owns independent four-player combat squads; never send >4 actors in N9.
-   if(leader.PartyId==0)leader.PartyId=_parties.Join(0,leader.Account,(uint)leader.Selected.Id).PartyId;
-   var squad=_online.Values.Where(p=>p.Anton==raid&&p.PartyId!=0).Select(p=>p.PartyId).Distinct().FirstOrDefault(id=>_parties.Members(id).Count<4);
-   if(squad==0){var formed=_parties.Join(0,applicant.Account,(uint)applicant.Selected.Id);applicant.PartyId=formed.PartyId;}
-   else applicant.PartyId=_parties.Join(squad,applicant.Account,(uint)applicant.Selected.Id).PartyId;
+   if(leader.PartyId==0){if(!_parties.TryJoin(0,leader.Account,(uint)leader.Selected.Id,out uint created,out _))return;leader.PartyId=created;}
+   var squad=_online.Values.Where(p=>p.Anton==raid&&p.PartyId!=0).Select(p=>p.PartyId).Distinct().FirstOrDefault(id=>{var members=_parties.Members(id);return members.Count>0&&members.Count<_parties.Capacity(id)&&!members.Any(m=>m.Item1==applicant.Account||m.Item2==(uint)applicant.Selected.Id);});
+   if(!_parties.TryJoin(squad,applicant.Account,(uint)applicant.Selected.Id,out uint joined,out _)){await SendAsync(stream,to,1,11,Packets.Fail(20),"raid-accept-rejected11");return;}
+   applicant.PartyId=joined;
    bool wasWaiting=applicant.RaidWaiting;
    applicant.ViewedRaid=null;applicant.Anton=raid;applicant.RaidWaiting=false;applicant.SpecialPartyMode=leader.SpecialPartyMode;
    var ack=new List<byte>{1};Wire.PutU16(ack,(ushort)from.Selected.Id);ack.Add(10);await SendAsync(stream,to,1,11,ack.ToArray(),"raid-accepted11");

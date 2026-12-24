@@ -1,0 +1,657 @@
+{
+  "schema": "qa100-storage-v4-acceptance/1",
+  "commit": "f59171609b24b2ba385274b71e3381d9f61a7415",
+  "tree": "b39e8cf1d53b28e8fd0dc40bf5a511d75ee97bd1",
+  "sdk": "10.0.405",
+  "scope": "two selected dynamic private storage scenes only; not full latest integration, GUI, live Web grant, or actual backup recovery",
+  "selectedStatus": "PASS",
+  "selectedPassed": 2,
+  "selectedCount": 2,
+  "fullSuiteRun": false,
+  "build": {
+    "commit": "f59171609b24b2ba385274b71e3381d9f61a7415",
+    "tree": "b39e8cf1d53b28e8fd0dc40bf5a511d75ee97bd1",
+    "sdk": "10.0.405",
+    "projects": {
+      "batch_items": {
+        "status": "PASS",
+        "exitCode": 0,
+        "source": "tools/verify-batch-items-v4.tests/VerifyBatchItemsV4.csproj",
+        "evidence": "../build-batch-items.log",
+        "sha256": "7ed89afd1fac74f883c7ba2f130d511d7795d715f34d57f06272aef8ff2eda84"
+      }
+    },
+    "fingerprints": {
+      "manifest": {
+        "path": "tools/qa-automation100/scenarios.json",
+        "sha256": "f8868afbfb22af7085d68b5dbbafd0685c67a8881f66d882f44876cf01aed9e7"
+      },
+      "runner": {
+        "path": "tools/qa-automation100/run.py",
+        "sha256": "70c3d49c2047f9f02dc7d41dc43341fc17e3fc4c69acf90675c4efa216634c5b"
+      },
+      "batch_items": {
+        "path": "tools/verify-batch-items-v4.tests/bin/Release/net10.0/VerifyBatchItemsV4.dll",
+        "sha256": "dc0e5507a693780b72e30ff565ce9c2ed8909bd592d12955a589f239c1d6a8fb"
+      },
+      "server": {
+        "path": "src/FreshRoot/bin/Release/net10.0/FreshRoot.dll",
+        "sha256": "fab6868aef6197d717174730d1ad79cebf74a9210f70c7df6d3332d08a94ccfb"
+      },
+      "run-isolated-pg:verify-batch-items-v4.tests": {
+        "path": "tools/verify-batch-items-v4.tests/run-isolated-pg.py",
+        "sha256": "acce4177fcced008933386bac73a912ba5aa73a65b4c99470ea618c64f052395"
+      },
+      "verify_restore_preflight:backup-v4": {
+        "path": "tools/backup-v4/verify_restore_preflight.py",
+        "sha256": "024f1af5876a03118067fa9fd28b045e61a4e4743d905d9ae32f6b761d7892b2"
+      },
+      "restore_preflight:backup-v4": {
+        "path": "tools/backup-v4/restore_preflight.py",
+        "sha256": "0f83f9bf08278b5eedf31171e85fac9828521afe0ba31811c877f7a2592fc7bf"
+      },
+      "pg_backup:backup-v4": {
+        "path": "tools/backup-v4/pg_backup.py",
+        "sha256": "a20591ad54bf3a4f644f51e8984621a92465e4d7de7207580215a2aa996a5375"
+      }
+    }
+  },
+  "finalRunner": {
+    "manifest": {
+      "path": "tools/qa-automation100/scenarios.json",
+      "sha256": "5b032e652e33384c8eb578c5e6ac7a01a29765dad8f7060db48be4c2d9f1afe8"
+    },
+    "runner": {
+      "path": "tools/qa-automation100/run.py",
+      "sha256": "7d210feaf1a141850d0e4039a94bdb44431910524dfddd12ac0e69de49263045"
+    },
+    "verify_restore_preflight": {
+      "path": "tools/backup-v4/verify_restore_preflight.py",
+      "sha256": "024f1af5876a03118067fa9fd28b045e61a4e4743d905d9ae32f6b761d7892b2"
+    },
+    "restore_preflight": {
+      "path": "tools/backup-v4/restore_preflight.py",
+      "sha256": "0f83f9bf08278b5eedf31171e85fac9828521afe0ba31811c877f7a2592fc7bf"
+    },
+    "pg_backup": {
+      "path": "tools/backup-v4/pg_backup.py",
+      "sha256": "a20591ad54bf3a4f644f51e8984621a92465e4d7de7207580215a2aa996a5375"
+    }
+  },
+  "actualBuildLog": {
+    "path": "build-batch-items.log",
+    "sha256": "7ed89afd1fac74f883c7ba2f130d511d7795d715f34d57f06272aef8ff2eda84",
+    "exitCode": 0,
+    "warnings": 697,
+    "errors": 0
+  },
+  "scenarios": [
+    {
+      "evidenceRun": "execution",
+      "id": "server.batch_items",
+      "method": "server.batch_items",
+      "capability": "actual single-owner bounded six-item offline inventory grant and durable receipt, real file+isolated dynamic PostgreSQL and IPC; no real player, mail, arbitrary item, Web or GUI grant",
+      "observed": {
+        "exitCode": 0,
+        "batchChecks": 134,
+        "assertionLinesMatchCount": true,
+        "fileAndActualPostgres": true,
+        "dynamicLoopbackOnly": true,
+        "selectedPgPort": 57647,
+        "ownedPgStopped": true,
+        "dynamicPortClosed": true,
+        "temporaryCredentialsRemoved": true,
+        "recoveryCleanupUsed": false,
+        "mailDeliveryVerified": false,
+        "arbitraryItemGrantVerified": false,
+        "webGrantVerified": false,
+        "realGuiVerified": false,
+        "logs": [
+          "logs/batch-items-file-pg.log"
+        ],
+        "nestedEvidence": [
+          {
+            "path": "batch-items/batch-items-pg-run-akivoivq/batch-items-file-and-pg.stdout",
+            "sha256": "f6aa2099d8d4f50509c334c63d134b5e1c2acfa529dd354977a7ff5e8e77853d",
+            "bytes": 34064
+          },
+          {
+            "path": "batch-items/batch-items-pg-run-akivoivq/initdb.stdout",
+            "sha256": "c34688977f1d2c41a1c9b0d0c8c143de8439320dc09d60460ef1c36b62e9cf1e",
+            "bytes": 1169
+          },
+          {
+            "path": "batch-items/batch-items-pg-run-akivoivq/pg-status-after-stop.stdout",
+            "sha256": "00e9e2231199060045479aeef60a466d575acde1f92e0f1567df14db2d3dc4b1",
+            "bytes": 27
+          },
+          {
+            "path": "batch-items/batch-items-pg-run-akivoivq/pg-status-before-stop.stdout",
+            "sha256": "686ba30c9d125aca360de9bb0b508db3aeff1a290de5108fca0b9af95c768069",
+            "bytes": 244
+          },
+          {
+            "path": "batch-items/batch-items-pg-run-akivoivq/pg.stdout",
+            "sha256": "47d4ebdfc22cee91b6f9bfc150d028ec2f3489f87a7a8b0b483d4ce821e532b9",
+            "bytes": 3328
+          },
+          {
+            "path": "batch-items/batch-items-pg-run-akivoivq/start-pg.stdout",
+            "sha256": "46038efb813fbca18a92272496901190638dea3f97b51f7af0daa1ca2eb13818",
+            "bytes": 54
+          },
+          {
+            "path": "batch-items/batch-items-pg-run-akivoivq/stop-owned-pg.stdout",
+            "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb",
+            "bytes": 58
+          }
+        ],
+        "boundedWhitelist": true,
+        "readOnlyPreview": true,
+        "atomicExactlyOnce": true,
+        "offlineOwnerGuard": true,
+        "noMailOrAuctionWrites": true,
+        "pgAtomicMigrationAndFailureGuards": true,
+        "fileDamagedReceiptRejected": true
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/assertionLinesMatchCount",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/fileAndActualPostgres",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/dynamicLoopbackOnly",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/ownedPgStopped",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/dynamicPortClosed",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/temporaryCredentialsRemoved",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/recoveryCleanupUsed",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "path": "/boundedWhitelist",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/readOnlyPreview",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/atomicExactlyOnce",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/offlineOwnerGuard",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/noMailOrAuctionWrites",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/pgAtomicMigrationAndFailureGuards",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/fileDamagedReceiptRejected",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/mailDeliveryVerified",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "path": "/arbitraryItemGrantVerified",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "path": "/webGrantVerified",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "path": "/realGuiVerified",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "path": "/batchChecks",
+          "minimum": 134,
+          "actual": 134,
+          "status": "PASS"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "evidenceRun": "execution-preflight-retry",
+      "id": "postgres.restore_preflight",
+      "method": "postgres.restore_preflight",
+      "capability": "actual synthetic PostgreSQL archives created in one dynamic private fixture then all preflight offline, strict hash/TOC/schema/baseline/full-stream/ACL/target rejection; no actual restore, complete business recovery or real dataset; version-aware legacy 52 or receipt-table/PK/data-shape-aware 58, never claims receipt history completeness",
+      "observed": {
+        "exitCode": 0,
+        "preflightChecks": 52,
+        "assertionLinesMatchCount": true,
+        "actualSyntheticPgArchiveObserved": true,
+        "frozenPreflightContract": "legacy-core-v4",
+        "requiredPreflightChecks": 52,
+        "versionedChecksSatisfied": true,
+        "dynamicLoopbackOnly": true,
+        "selectedPgPort": 57196,
+        "dynamicPortClosed": true,
+        "temporaryRootEmpty": true,
+        "temporaryCredentialsRemoved": true,
+        "recoveryCleanupUsed": false,
+        "restoreExecuted": false,
+        "realDatabaseAccessed": false,
+        "completeBusinessRecoveryVerified": false,
+        "logs": [
+          "logs/restore-preflight.log"
+        ],
+        "archiveCoreShapeDecoded": true,
+        "corruptArchiveRejected": true,
+        "pathAclAndTargetGuard": true,
+        "offlineNoMutation": true,
+        "sourcePgStoppedBeforePreflight": true,
+        "privateFixtureCleaned": true,
+        "receiptContractObserved": true,
+        "receiptLedgerShapeVerified": false,
+        "receiptHistoryCompletenessVerified": false,
+        "cliRedacted": true
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/assertionLinesMatchCount",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/dynamicLoopbackOnly",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/dynamicPortClosed",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/temporaryRootEmpty",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/temporaryCredentialsRemoved",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/recoveryCleanupUsed",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "path": "/archiveCoreShapeDecoded",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/corruptArchiveRejected",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/pathAclAndTargetGuard",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/offlineNoMutation",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/sourcePgStoppedBeforePreflight",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/privateFixtureCleaned",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/cliRedacted",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/restoreExecuted",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "path": "/realDatabaseAccessed",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "path": "/completeBusinessRecoveryVerified",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "path": "/preflightChecks",
+          "minimum": 52,
+          "actual": 52,
+          "status": "PASS"
+        },
+        {
+          "path": "/actualSyntheticPgArchiveObserved",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/versionedChecksSatisfied",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/receiptContractObserved",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/receiptHistoryCompletenessVerified",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        }
+      ],
+      "status": "PASS"
+    }
+  ],
+  "firstPreflightCorrection": {
+    "originalScene": {
+      "id": "postgres.restore_preflight",
+      "method": "postgres.restore_preflight",
+      "capability": "actual synthetic PostgreSQL archives created in one dynamic private fixture then all preflight offline, strict hash/TOC/schema/baseline/full-stream/ACL/target rejection; no actual restore, complete business recovery or real dataset",
+      "observed": {
+        "exitCode": 0,
+        "preflightChecks": 52,
+        "assertionLinesMatchCount": false,
+        "dynamicLoopbackOnly": true,
+        "selectedPgPort": 57688,
+        "dynamicPortClosed": true,
+        "temporaryRootEmpty": true,
+        "temporaryCredentialsRemoved": true,
+        "recoveryCleanupUsed": false,
+        "restoreExecuted": false,
+        "realDatabaseAccessed": false,
+        "completeBusinessRecoveryVerified": false,
+        "logs": [
+          "logs/restore-preflight.log"
+        ],
+        "archiveCoreShapeDecoded": true,
+        "corruptArchiveRejected": true,
+        "pathAclAndTargetGuard": true,
+        "offlineNoMutation": true,
+        "sourcePgStoppedBeforePreflight": true,
+        "privateFixtureCleaned": true,
+        "cliRedacted": true
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/assertionLinesMatchCount",
+          "equals": true,
+          "actual": false,
+          "status": "FAIL"
+        },
+        {
+          "path": "/dynamicLoopbackOnly",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/dynamicPortClosed",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/temporaryRootEmpty",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/temporaryCredentialsRemoved",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/recoveryCleanupUsed",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "path": "/archiveCoreShapeDecoded",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/corruptArchiveRejected",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/pathAclAndTargetGuard",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/offlineNoMutation",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/sourcePgStoppedBeforePreflight",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/privateFixtureCleaned",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/cliRedacted",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/restoreExecuted",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "path": "/realDatabaseAccessed",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "path": "/completeBusinessRecoveryVerified",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        },
+        {
+          "path": "/preflightChecks",
+          "minimum": 52,
+          "actual": 52,
+          "status": "PASS"
+        }
+      ],
+      "status": "FAIL"
+    },
+    "cause": "Actual 52 checks and wrapper exit0, but adapter counted the extra successful pg_backup archive-production marker as an assertion.",
+    "corrected": "Require a unique genuine backup-production marker pointing to own synthetic fixture, separately reconcile exactly count+2 PASS lines, and enforce legacy/receipt-aware frozen source contract. Rerun old preflight only, no repeated batch or build. Both runs preserved."
+  },
+  "futureGate": {
+    "commit": "714ea69cfb2dbf7218c78a939afa2c3cbc87d238",
+    "frozenPreflightContract": "receipt-aware-v4",
+    "requiredChecks": 58,
+    "sourceFingerprint": [
+      {
+        "path": "tools/backup-v4/restore_preflight.py",
+        "sha256": "e6e887d12a71dea19a8f128f5bdb56062b9ecb6dcc63ab2c7601d4d62137a2d8"
+      },
+      {
+        "path": "tools/backup-v4/verify_restore_preflight.py",
+        "sha256": "f7b3934be8397abf170d31d34f20c5c5a56210fa061f6daf68250a5a4f065d3c"
+      }
+    ],
+    "sourceContractDetectionVerified": true,
+    "actualRuntimeVerifiedByThisRound": false,
+    "receiptHistoryCompletenessVerified": false
+  },
+  "evidenceBase": ".git/verify/storage-v4-f591716",
+  "reports": [
+    {
+      "run": "execution",
+      "sha256": "2aee3bfae7bde28c2252ee58e21e416d7ea40cd490b4c11508dbcd12d3156d15",
+      "logs": [
+        {
+          "path": "logs/batch-items-file-pg.log",
+          "sha256": "b136db5bd68ee8d77ff19703e9f8b8acf8a6aaf62386aaadd7f0c4fbb00bf04c",
+          "bytes": 211
+        },
+        {
+          "path": "logs/restore-preflight.log",
+          "sha256": "057ef05e7267a14f88daf93088a73c02f90463bccc2ed10d06512378d604060b",
+          "bytes": 3313
+        }
+      ]
+    },
+    {
+      "run": "execution-preflight-retry",
+      "sha256": "b149e068baf1188768fcc0eb6175686a1d7ee3d77df69974bb0c2bbc0750399e",
+      "logs": [
+        {
+          "path": "logs/restore-preflight.log",
+          "sha256": "216bec3c9e79d33ed22a9cd38f808ca19087c67b28a82da6494f6410bdc93f3d",
+          "bytes": 3329
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "ownedProcesses": 0,
+    "dynamicTestPortsListening": 0,
+    "temporaryPasswordPidFiles": 0,
+    "preflightRootsEmpty": true,
+    "batchFixtureDatabaseDroppedBySuite": true,
+    "batchPrivateStoppedPgdataRetainedForEvidence": true,
+    "recoveryCleanupUsed": false,
+    "fixedGamePortsUsed": false,
+    "realDataAccessed": false
+  }
+}

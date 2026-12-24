@@ -150,7 +150,7 @@ public sealed partial class GameServer
             File.WriteAllText(tmp, JsonSerializer.Serialize(st.Mails));
             File.Move(tmp, path, true);
         }
-        catch (Exception ex) { _log.Write($"DIAG mailbox-save-failed err={ex.Message}"); if(strict)throw; }
+        catch (Exception ex) { _store.RecordPersistenceFault(); _log.Write($"DIAG mailbox-save-failed err={ex.Message}"); if(strict)throw; }
     }
 
     // 把附件超过 MailMaxAttachments 的邮件按每封最多 10 个拆开；第一封沿用原 MailId，
@@ -237,7 +237,7 @@ public sealed partial class GameServer
             File.WriteAllText(tmp, JsonSerializer.Serialize(st));
             File.Move(tmp, path, true);
         }
-        catch (Exception ex) { _log.Write($"DIAG auction-save-failed err={ex.Message}"); if(strict)throw; }
+        catch (Exception ex) { _store.RecordPersistenceFault(); _log.Write($"DIAG auction-save-failed err={ex.Message}"); if(strict)throw; }
     }
 
     // ================= 可交易性 =================
@@ -8654,20 +8654,23 @@ public sealed partial class GameServer
 
     // ================= 机器人 =================
     // StartAuctionBot 由 Program.RunAsync 在建好 GameServer 后调一次；只启动一次。
-    public void StartAuctionBot()
+    public void StartAuctionBot(CancellationToken shutdown=default)
     {
         if (Interlocked.Exchange(ref _auctionBotStarted, 1) != 0) return;
-        _ = Task.Run(AuctionBotLoopAsync);
+        _backgroundWorkers.Track(Task.Run(()=>AuctionBotLoopAsync(shutdown)));
         _log.Write("DIAG auction-bot-started");
     }
 
-    private async Task AuctionBotLoopAsync()
+    private async Task AuctionBotLoopAsync(CancellationToken shutdown)
     {
-        while (true)
+        while (!shutdown.IsCancellationRequested)
         {
+            // A tick already running must finish. Cancel only the wait before
+            // the next tick; do not cut off a durable mutation in progress.
             try { await AuctionBotTickAsync(); }
-            catch (Exception ex) { _log.Write($"DIAG auction-bot-tick-failed err={ex.Message}"); }
-            await Task.Delay(AuctionBotTick);
+            catch (Exception ex) { _store.RecordPersistenceFault(); _log.Write($"DIAG auction-bot-tick-failed err={ex.Message}"); }
+            try { await Task.Delay(AuctionBotTick,shutdown); }
+            catch(OperationCanceledException) when(shutdown.IsCancellationRequested) { return; }
         }
     }
 

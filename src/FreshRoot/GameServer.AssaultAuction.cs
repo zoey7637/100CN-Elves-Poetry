@@ -48,7 +48,7 @@ public sealed partial class GameServer
         var sale=new RaidSale(granted[0].GamePort,players,AssaultAuction.Roll(pool,CharStore.PreyWeek(now)),now);
         _saleRuns.Add(run,sale);
         _sales.Add(sale);
-        _=RunRaidSaleAsync(sale);
+        _backgroundWorkers.Track(RunRaidSaleAsync(sale));
     }
 
     // The clock belongs to the raid. It also closes a paid lot with no active sockets.

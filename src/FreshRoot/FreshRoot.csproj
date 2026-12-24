@@ -46,6 +46,7 @@
   <Target Name="StageBlade2021" AfterTargets="Build">
     <Copy SourceFiles="$(MSBuildProjectDirectory)/blade2021.json" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
   </Target>
+<ItemGroup><Compile Include="../../GmWeb/ReadonlyContracts/DashboardContract.cs" Link="ReadonlyContracts/DashboardContract.cs" /><Compile Include="../../GmWeb/ReadonlyContracts/AuditContract.cs" Link="ReadonlyContracts/AuditContract.cs" /></ItemGroup>
 </Project>
 
 

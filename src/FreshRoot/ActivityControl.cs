@@ -53,6 +53,11 @@ public sealed class ActivityControl
         }
     }
     public Snapshot Read() { lock(_gate) return _state with {Events=_state.Events.ToArray()}; }
+    internal Snapshot? TryReadDashboard()
+    {
+        if(!System.Threading.Monitor.TryEnter(_gate,TimeSpan.FromMilliseconds(180)))return null;
+        try{return _state with {Events=_state.Events.ToArray()};}finally{System.Threading.Monitor.Exit(_gate);}
+    }
     public Snapshot Update(long revision, bool masterEnabled, IReadOnlyList<Entry> changes, bool? unlimitedFatigue = null)
     {
         lock(_gate)

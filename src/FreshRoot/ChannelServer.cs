@@ -16,6 +16,10 @@ public sealed class ChannelServer
 	private readonly ChannelTable _table;
 
 	private readonly FileLog _log;
+    private readonly LifecycleTasks _workers=new();
+    internal int ActiveWorkers => _workers.ActiveCount;
+    internal bool LifecycleFaulted => _workers.Faulted;
+    internal Task DrainConnectionsAsync() => _workers.DrainAsync();
 
 	private readonly Func<ChanDef, uint> _online;
 
@@ -63,7 +67,7 @@ public sealed class ChannelServer
 			{
 				break;
 			}
-			HandleAsync(client, ct);
+			_workers.Track(HandleAsync(client, ct));
 		}
 	}
 

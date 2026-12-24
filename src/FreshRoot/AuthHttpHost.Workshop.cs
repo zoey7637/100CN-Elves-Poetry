@@ -10,7 +10,7 @@ namespace FreshRoot;
 
 public sealed partial class AuthHttpHost
 {
-    private async Task WorkshopRequestAsync(NetworkStream stream,string method,byte[] body,CancellationToken ct)
+    private async Task WorkshopRequestAsync(Stream stream,string method,byte[] body,CancellationToken ct)
     {
         if(method=="GET")
         {
@@ -23,12 +23,12 @@ public sealed partial class AuthHttpHost
             return;
         }
         var (account,password,_,error)=ParseCredentials(body);
-        bool database=_store.PostgresUp;
-        if(method!="POST"||error!=null||!_store.CheckLogin(account,password)||database!=_store.PostgresUp)
-        {
-            await WriteJsonAsync(stream,401,new{ok=false,error="请检查账号和密码"},ct);
-            return;
-        }
+        AccountRow? grant=null;
+        try { if(method=="POST"&&error==null)grant=_store.VerifyCredential(account,password); }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or Npgsql.NpgsqlException or TimeoutException)
+        { await WriteJsonAsync(stream,503,new {ok=false,error="Credential storage unavailable"},ct);return; }
+        if(grant==null)
+        { await WriteJsonAsync(stream,401,new {ok=false,error="Invalid credentials or account unavailable"},ct);return; }
         try
         {
             using var json=JsonDocument.Parse(body);
@@ -36,9 +36,9 @@ public sealed partial class AuthHttpHost
             string module=p.GetProperty("module").GetString()??"";
             object result;
             if(module=="characters")
-                result=_store.ListCharacters(account).Where(c=>c.AccountId==account).Select(c=>new{c.Id,c.Name,c.Level}).ToArray();
+                result=await _game!.ReadAuthenticatedCharactersAsync(account,grant.CredentialRevision);
             else if(module is "workshop" or "guild")
-                result=await _game!.WorkshopAsync(module,p.GetProperty("characterId").GetInt32(),p,account);
+                result=await _game!.WorkshopAsync(module,p.GetProperty("characterId").GetInt32(),p,account,grant.CredentialRevision);
             else throw new InvalidDataException("不支持该操作");
             await WriteJsonAsync(stream,200,new{ok=true,result},ct);
         }

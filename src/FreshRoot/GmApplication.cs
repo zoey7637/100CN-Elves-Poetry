@@ -41,10 +41,52 @@ public sealed class GmApplication
             _log.Write($"GM events-update revision={result.Revision} master={result.MasterEnabled} unlimitedFatigue={result.UnlimitedFatigue} configured={result.Events.Length}");
             return result;
         }
+        case "dashboard-aggregate":
+            if(payload.ValueKind!=JsonValueKind.Object||payload.EnumerateObject().Count()!=1||!payload.TryGetProperty("includeAdmin",out var detail)||detail.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                throw new InvalidDataException("Invalid dashboard request.");
+            return await _game.ReadDashboardAggregateAsync(detail.GetBoolean());
+        case "audit-redacted-sample":
+            if(payload.ValueKind!=JsonValueKind.Object||payload.EnumerateObject().Count()!=1||!payload.TryGetProperty("source",out var source)||source.ValueKind!=JsonValueKind.String||!AuditV4.AuditContract.Source(source.GetString()))
+                throw new InvalidDataException("Invalid audit source.");
+            return _game.ReadAuditSample(source.GetString()!);
         case "status":
 			return Status();
 		case "characters":
 			return Characters();
+        // Owner-only local IPC is the trusted administration boundary.
+        // GM Web exposes these operations only to authenticated superadmins.
+        case "batch-item-catalog":
+            if(payload.ValueKind!=JsonValueKind.Object||payload.EnumerateObject().Any())
+                throw new InvalidDataException("Catalog requires an empty object.");
+            return _game.BatchItemGrantCatalog();
+        case "batch-item-preview":
+        case "batch-item-grant":
+            return await _game.BatchItemGrantAsync(BatchItemGrantPlan.Parse(payload),operation=="batch-item-preview");
+        case "moderation-session":
+            return await _game.ObserveModerationSessionAsync(RequireCharacterId(payload));
+        case "moderation-account":
+            return await _game.ObserveModerationAccountAsync(ReadModerationAccount(payload));
+        case "moderation-ban":
+        case "moderation-unban":
+        {
+            string account=ReadModerationAccount(payload);
+            string revision=ReadModerationText(payload,"revision",20,trim:false);
+            string reason=ReadModerationText(payload,"reason",120,trim:true);
+            if (!long.TryParse(revision,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out long expected) ||
+                expected<=0 || expected.ToString(System.Globalization.CultureInfo.InvariantCulture)!=revision)
+                throw new InvalidDataException("Invalid account credential revision.");
+            return await _game.ChangeModerationAccountAsync(account,expected,operation=="moderation-ban",reason);
+        }
+        case "moderation-kick":
+        {
+            int characterId=RequireCharacterId(payload);
+            string accountId=ReadModerationText(payload,"accountId",128,trim:false);
+            string requestedRevision=ReadModerationText(payload,"revision",128,trim:false);
+            string reason=ReadModerationText(payload,"reason",120,trim:true);
+            if (!Guid.TryParseExact(requestedRevision,"N",out var revision) || revision==Guid.Empty)
+                throw new InvalidDataException("Invalid session revision.");
+            return await _game.RequestModerationDisconnectAsync(characterId,accountId,revision,reason);
+        }
 		case "fatigue-status":
 			return FatigueStatus(payload);
 		case "fatigue":
@@ -138,6 +180,24 @@ public sealed class GmApplication
 			unlimitedFatigue=unlimitedPascal.GetBoolean();
 		return activities.Update(revision,master,changes,unlimitedFatigue);
 	}
+
+    private static string ReadModerationAccount(JsonElement payload)
+    {
+        string account=ReadModerationText(payload,"accountId",30,trim:false);
+        if(account.Any(c=>c<'!'||c>'~'))throw new InvalidDataException("Invalid account.");
+        return account;
+    }
+
+    private static string ReadModerationText(JsonElement payload,string field,int max,bool trim)
+    {
+        if (!payload.TryGetProperty(field,out var value) || value.ValueKind!=JsonValueKind.String)
+            throw new InvalidDataException("Missing " + field + ".");
+        string text=value.GetString() ?? "";
+        if (trim) text=text.Trim();
+        if (text.Length==0 || text.Length>max || text.Any(char.IsControl))
+            throw new InvalidDataException("Invalid " + field + ".");
+        return text;
+    }
 
 	private static int RequireCharacterId(JsonElement payload)
 	{

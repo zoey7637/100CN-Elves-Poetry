@@ -11,6 +11,7 @@ namespace TestSupport;
 public sealed class TestDatabase : IDisposable
 {
     private readonly string _adminConnection;
+    private readonly string? _previousStoreMode = Environment.GetEnvironmentVariable("ELF_STORE");
 
     public string Name { get; }
 
@@ -44,6 +45,8 @@ public sealed class TestDatabase : IDisposable
         Root = Path.Combine(Path.GetTempPath(), "freshroot-test-" + Name);
         Directory.CreateDirectory(Path.Combine(Root, "state"));
         Log = new FileLog(Root);
+        // Each suite runs the same scenarios in file mode and an isolated PostgreSQL database.
+        Environment.SetEnvironmentVariable("ELF_STORE", "postgres");
         var store = new CharStore(Cfg, Log, Root);
         var (ok, detail) = store.InitializeDb();
         if (!ok) throw new InvalidOperationException("initialize test database failed: " + detail);
@@ -101,5 +104,6 @@ public sealed class TestDatabase : IDisposable
         {
         }
         try { Directory.Delete(Root, true); } catch { }
+        Environment.SetEnvironmentVariable("ELF_STORE", _previousStoreMode);
     }
 }

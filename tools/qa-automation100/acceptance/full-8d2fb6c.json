@@ -1,0 +1,2680 @@
+{
+  "schema": "qa100-full-release-acceptance/1",
+  "sourceCommit": "8d2fb6c3051b2a2af3aa35309665b6eae863a04e",
+  "productionBaseline": "094e49ca45fae437d20b29fe8e535b2c0cac3684",
+  "productionPrebuild": {
+    "actualExitCode": 0,
+    "sameProductionLauncherServerGmSources": true,
+    "logSha256": "1c7950c02a9c9fb7066a302e0bbe9cc7980432408e7f28c18a61b4490100e2f1"
+  },
+  "initialSetupBlocked": {
+    "reportSha256": "f7b680c963081ccedd73bbb5146e784db250cd0b941d0b9869981ecd90b84eb6",
+    "cause": "Existing Windows worktree checkout had CRLF presentation and stale stat metadata under isolated Git config; no services started. Five known validation text files compared against exact committed blob; restored committed bytes and refreshed only separate worktree index, no source edits or staged content changes.",
+    "actualNormalizationEvidenceSha256": "6dca05d83860bcd106d2bc63ad199a78486836ec5d1556f6ab515fd62f2d4447"
+  },
+  "fullReportSha256": "5487d1938a34241a09d39f0279e2c61b676e5d9713349aa0e5ea15be399b4692",
+  "result": {
+    "schema": "qa100-run/1",
+    "runId": "qa-automation100-final-20261224T210246-75e05252",
+    "observedAt": "2026-12-24T21:10:37.614216+00:00",
+    "target": {
+      "game_id": "dnf",
+      "game_version": "V34.1.6.0 (100)",
+      "backend": "local-server-and-fixtures",
+      "driver_id": null,
+      "real_client_driver_supported": false
+    },
+    "build": {
+      "commit": "8d2fb6c3051b2a2af3aa35309665b6eae863a04e",
+      "tree": "338ea9ab37eebf9c1e6ea591eeb98a3381073977",
+      "sdk": "10.0.405",
+      "projects": {
+        "server": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-server.log",
+          "project": "src/FreshRoot/FreshRoot.csproj"
+        },
+        "launcher": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-launcher.log",
+          "project": "Launcher/Elf.csproj"
+        },
+        "password_live": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-password_live.log",
+          "project": "tools/qa-automation100/launcher-password-live/VerifyLauncherPasswordLive.csproj"
+        },
+        "gm": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-gm.log",
+          "project": "GmWeb/GmWeb.csproj"
+        },
+        "password": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-password.log",
+          "project": "tools/verify-password-v4.tests/VerifyPasswordV4.csproj"
+        },
+        "dynamic": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-dynamic.log",
+          "project": "tools/verify-server-v4.tests/VerifyServerV4.csproj"
+        },
+        "network": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-network.log",
+          "project": "tools/verify-network-stability-v4.tests/VerifyNetworkStabilityV4.csproj"
+        },
+        "credentials": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-credentials.log",
+          "project": "tools/verify-credential-v4.tests/VerifyCredentialV4.csproj"
+        },
+        "batch": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-batch.log",
+          "project": "tools/verify-gm-v4.batch.tests/VerifyBatchPlan.csproj"
+        },
+        "batch_items": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-batch_items.log",
+          "project": "tools/verify-batch-items-v4.tests/VerifyBatchItemsV4.csproj"
+        },
+        "TownHandoffChecks": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-TownHandoffChecks.log",
+          "project": "tools/TownHandoffChecks/TownHandoffChecks.csproj"
+        },
+        "MultiplayerThirdChecks": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-MultiplayerThirdChecks.log",
+          "project": "tools/MultiplayerThirdChecks/MultiplayerThirdChecks.csproj"
+        },
+        "MultiplayerFourthChecks": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-MultiplayerFourthChecks.log",
+          "project": "tools/MultiplayerFourthChecks/MultiplayerFourthChecks.csproj"
+        },
+        "MultiplayerFifthChecks": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-MultiplayerFifthChecks.log",
+          "project": "tools/MultiplayerFifthChecks/MultiplayerFifthChecks.csproj"
+        },
+        "MultiplayerSixChecks": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-MultiplayerSixChecks.log",
+          "project": "tools/MultiplayerSixChecks/MultiplayerSixChecks.csproj"
+        },
+        "MultiplayerNineChecks": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-MultiplayerNineChecks.log",
+          "project": "tools/MultiplayerNineChecks/MultiplayerNineChecks.csproj"
+        },
+        "MultiplayerTenChecks": {
+          "status": "PASS",
+          "exitCode": 0,
+          "evidence": "logs/build-MultiplayerTenChecks.log",
+          "project": "tools/MultiplayerTenChecks/MultiplayerTenChecks.csproj"
+        }
+      },
+      "fingerprints": {
+        "manifest": {
+          "path": "tools/qa-automation100/scenarios.json",
+          "sha256": "51552877a3815fe428f6bfacc3e34068d1984717e60a8bae9a31914350acb57a"
+        },
+        "runner": {
+          "path": "tools/qa-automation100/run.py",
+          "sha256": "da09a8894a1a6d630f0b7b4ed81f7169e11950103be8fecc5bee420fa7f56bd8"
+        },
+        "server": {
+          "path": "src/FreshRoot/bin/Release/net10.0/FreshRoot.dll",
+          "sha256": "0152c46cdfd8bdb44340d628ae9e2b95d348991fab1c3a9f6c00f9cb5f54678d"
+        },
+        "launcher": {
+          "path": "Launcher/bin/Release/net10.0-windows/DnfBridge.dll",
+          "sha256": "d8a679022c537e10f66be2152b246785f7241eabf840fc13cf958fee7099fb81"
+        },
+        "password_live": {
+          "path": "tools/qa-automation100/launcher-password-live/bin/Release/net10.0-windows/VerifyLauncherPasswordLive.dll",
+          "sha256": "8e5a7d320b4dbe7382eeb70abc02c7aa8d683e073fb8119fe4f937881074c118"
+        },
+        "gm": {
+          "path": "GmWeb/bin/Release/net10.0/GmWeb.dll",
+          "sha256": "e1c4b78470c3e43f10ef358be38c22688e3bbcdced0d3b83b40b53fb12ee83eb"
+        },
+        "password": {
+          "path": "tools/verify-password-v4.tests/bin/Release/net10.0/VerifyPasswordV4.dll",
+          "sha256": "2787eb930f8e190ea9ffe78428d562027e5fea5494ae9b42dc25dbd6bfc43a8e"
+        },
+        "dynamic": {
+          "path": "tools/verify-server-v4.tests/bin/Release/net10.0/VerifyServerV4.dll",
+          "sha256": "38f045873bec44e15e4706f601c5ce3cf56598cac31941af75a1a97e60234a79"
+        },
+        "network": {
+          "path": "tools/verify-network-stability-v4.tests/bin/Release/net10.0/VerifyNetworkStabilityV4.dll",
+          "sha256": "6f1907bbde39ae4b60b13386544e2c044906e8c7a477cbb8859a574585c6b225"
+        },
+        "credentials": {
+          "path": "tools/verify-credential-v4.tests/bin/Release/net10.0/VerifyCredentialV4.dll",
+          "sha256": "3760d810ad4addbc5e23bdcb88b68625d0968c1069eaf5bf20e18bd7927c9b3b"
+        },
+        "batch": {
+          "path": "tools/verify-gm-v4.batch.tests/bin/Release/net10.0/VerifyBatchPlan.dll",
+          "sha256": "0dfd371404e35fc0ad3e39529c18c46b140dd49cd1ffca449a0257467a5f2730"
+        },
+        "batch_items": {
+          "path": "tools/verify-batch-items-v4.tests/bin/Release/net10.0/VerifyBatchItemsV4.dll",
+          "sha256": "ab8794672febabb8f3e9340422322b432e4ff62724409dafd07f26ffe2f6f04e"
+        },
+        "TownHandoffChecks": {
+          "path": "tools/TownHandoffChecks/bin/Release/net10.0/TownHandoffChecks.dll",
+          "sha256": "c4461627b8bbba6c09058a4bccd9da87acbbd187caaf9e4d21e05cd70308d2b5"
+        },
+        "MultiplayerThirdChecks": {
+          "path": "tools/MultiplayerThirdChecks/bin/Release/net10.0/MultiplayerThirdChecks.dll",
+          "sha256": "fab194988221579757e907c22569857057956c6d5d669c29c0861db9865f67fe"
+        },
+        "MultiplayerFourthChecks": {
+          "path": "tools/MultiplayerFourthChecks/bin/Release/net10.0/MultiplayerFourthChecks.dll",
+          "sha256": "6bb163a26ff9008b3334d86b80226f949a229699ff47d401eb27aa83efa62b44"
+        },
+        "MultiplayerFifthChecks": {
+          "path": "tools/MultiplayerFifthChecks/bin/Release/net10.0/MultiplayerFifthChecks.dll",
+          "sha256": "07e44f687c5d79b436b0cd40d5b91b4c15d997c4f9bd10deb9a9652c7638fd50"
+        },
+        "MultiplayerSixChecks": {
+          "path": "tools/MultiplayerSixChecks/bin/Release/net10.0/MultiplayerSixChecks.dll",
+          "sha256": "82e900d1af4f90d5bd03e8f38aa441b5a7759a2392be589fca784e2e8460274d"
+        },
+        "MultiplayerNineChecks": {
+          "path": "tools/MultiplayerNineChecks/bin/Release/net10.0/MultiplayerNineChecks.dll",
+          "sha256": "6218be228debb22c7dd8d3ea56ede85180a02a9a6605a8f173894cf57ae9a858"
+        },
+        "MultiplayerTenChecks": {
+          "path": "tools/MultiplayerTenChecks/bin/Release/net10.0/MultiplayerTenChecks.dll",
+          "sha256": "c773f3646a149a45ac3a37be646caa39d2581cdd4ca9ca0cd817168276bf1633"
+        }
+      }
+    },
+    "evidenceLogs": [
+      {
+        "path": "logs/backup-restore.log",
+        "sha256": "30c8c3f3daa45fc49dcccf32ecb440a0dc0263dd4f91e9bae185410406206ff7",
+        "bytes": 856
+      },
+      {
+        "path": "logs/batch-items-file-pg.log",
+        "sha256": "b8d5ef90df19cf9849f563caa6b3cc831393cf5b008f5f4956a0b246d917af60",
+        "bytes": 230
+      },
+      {
+        "path": "logs/build-batch.log",
+        "sha256": "c67d9fd9cae0e09951a2ab9a41e0ad680d8a0e0c4f1153dd6ed4a502de6c762a",
+        "bytes": 66
+      },
+      {
+        "path": "logs/build-batch_items.log",
+        "sha256": "6e749d03d1691fc036b15d502024aa86e4fe247f377eb583b72e88f2696c64c7",
+        "bytes": 66
+      },
+      {
+        "path": "logs/build-credentials.log",
+        "sha256": "cc3ca7302f78502cb1b18346bdb52d6cc822f3f2f006310d8cd5d1db78f1639a",
+        "bytes": 3452
+      },
+      {
+        "path": "logs/build-dynamic.log",
+        "sha256": "0a5a8ac6b1cf633983a9b0d9dfca854e60a87bbf2c46132174c8b71f11df0777",
+        "bytes": 66
+      },
+      {
+        "path": "logs/build-gm.log",
+        "sha256": "b1ad014d2c24750d07f4ba2791cb3439a1b451d75ed1cdb7f5d796297cff42e4",
+        "bytes": 203398
+      },
+      {
+        "path": "logs/build-launcher.log",
+        "sha256": "5406e387d2d88459f8bcbaffb6181bf5f1c15c0007a9dbd06fe789ba9b5c1ae0",
+        "bytes": 66
+      },
+      {
+        "path": "logs/build-MultiplayerFifthChecks.log",
+        "sha256": "2d81b3f50b6cab7745e529238e4e83ed9bb35cc5423bc970f58fa448e8e41a0f",
+        "bytes": 66
+      },
+      {
+        "path": "logs/build-MultiplayerFourthChecks.log",
+        "sha256": "c7037a576606f78f824a8b509363062d681538259191be82a8be0bac67806815",
+        "bytes": 66
+      },
+      {
+        "path": "logs/build-MultiplayerNineChecks.log",
+        "sha256": "a2ff212d0cb72344727da307a6f984acfa5a056921a9963d285b64c0c642944d",
+        "bytes": 66
+      },
+      {
+        "path": "logs/build-MultiplayerSixChecks.log",
+        "sha256": "5573caa97ed2f1f66fd2ef2f779ee79dec7c808cfecb524a5d8bf3770ab1e81e",
+        "bytes": 66
+      },
+      {
+        "path": "logs/build-MultiplayerTenChecks.log",
+        "sha256": "e2ca301051ff05d9631cf992670ac5f1ca85ef84cbbab92f42544fab0370650d",
+        "bytes": 66
+      },
+      {
+        "path": "logs/build-MultiplayerThirdChecks.log",
+        "sha256": "6548bfb7abe1d07547346ebd51552a5d9d0d5e670e7e2a821213ff1ab75aa0d8",
+        "bytes": 66
+      },
+      {
+        "path": "logs/build-network.log",
+        "sha256": "dc355e4abc0aae32db9e7d2d188c234575c7ca6aaa5459f60f505a3388394ebd",
+        "bytes": 758
+      },
+      {
+        "path": "logs/build-password.log",
+        "sha256": "4f5939368e588ca2d9c6f1434728f8d821dcda92ac7308fa23babd39f073c90b",
+        "bytes": 4050
+      },
+      {
+        "path": "logs/build-password_live.log",
+        "sha256": "e56443d63955c1c119b144de006891d848af744ac82acf7db3d2057d72acc4f4",
+        "bytes": 66
+      },
+      {
+        "path": "logs/build-server.log",
+        "sha256": "e43403e8bc8ec3497d01546ae869fea10965156ddfce56739a56159d9e39aec0",
+        "bytes": 514368
+      },
+      {
+        "path": "logs/build-TownHandoffChecks.log",
+        "sha256": "8222fc8296917c638e7b30feae3eada0486cd26a3e2b238298ee8ac033ae5be1",
+        "bytes": 66
+      },
+      {
+        "path": "logs/credentials-file-pg.log",
+        "sha256": "26c65be2e15624d7424e006aad218ea5a694195d4dfe282469aca255f464f617",
+        "bytes": 231
+      },
+      {
+        "path": "logs/gm-40.log",
+        "sha256": "edffb23f16d5985e7ce464559f6756ef54f949a6c3c903850bc8cc5b1f99ed44",
+        "bytes": 4984
+      },
+      {
+        "path": "logs/gm-authoritative-preview.log",
+        "sha256": "dcc4d67d95de310adf8df6d67b05564fcf9a2aa7dd74289c63c90c090393907e",
+        "bytes": 4028
+      },
+      {
+        "path": "logs/gm-batch-plan.log",
+        "sha256": "a609fb7f20a19df1434aa266747550b7aad1c9f4b71b6001c91d17fbc3878360",
+        "bytes": 138
+      },
+      {
+        "path": "logs/gm-credential-web.log",
+        "sha256": "3c92d9efbf82510c14a562d0967d539d1f65448890c4cc0b76b74d8bdf93aa45",
+        "bytes": 3246
+      },
+      {
+        "path": "logs/integrity-bad-publisher-pin.log",
+        "sha256": "5f1a5bd45c372684c96bbae786b494aef25d688cee2f0af59aad08303cecb9ed",
+        "bytes": 40
+      },
+      {
+        "path": "logs/integrity-default-unconfigured.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "logs/integrity-difference-and-junction.log",
+        "sha256": "70e86be5fcdab3de214f1b02922999b4c8e2d1f90914560b7a34bea0b375dc2e",
+        "bytes": 586
+      },
+      {
+        "path": "logs/integrity-junction-create.log",
+        "sha256": "56d223acd9d02d21b78749e3166032650728d0da33dac757cba2c6aba6f14b27",
+        "bytes": 27
+      },
+      {
+        "path": "logs/integrity-junction-remove.log",
+        "sha256": "ac10b631538dc7ff23dfdfc9edbabc007ebfd8231a9305303095240006833a43",
+        "bytes": 27
+      },
+      {
+        "path": "logs/integrity-linked-media-root.log",
+        "sha256": "0b59223e979bfba907b9b06bc9a0c4ea70f0a9c63a2a40b0751b459a9578a98d",
+        "bytes": 31
+      },
+      {
+        "path": "logs/integrity-nested-media-rejected.log",
+        "sha256": "2df7c19165a8a13b309deac51b580c2d50c801a85a893724c592b8699af500a5",
+        "bytes": 39
+      },
+      {
+        "path": "logs/integrity-selfcheck.log",
+        "sha256": "b8c2e82a00c2db730ac0ce1527d7d761c2f45c1cb8b670db08ea0e337f4b1fca",
+        "bytes": 101
+      },
+      {
+        "path": "logs/integrity-trusted-pin-invalid-traversal.log",
+        "sha256": "645086286b36f7000451230609d97d41dcaea5b06f51ec0b74916862c69f4654",
+        "bytes": 18
+      },
+      {
+        "path": "logs/integrity-trusted-pin-unapproved-path.log",
+        "sha256": "0157845cb849c33819612360edc0f30f0542640fce08c2b7bcf553a58920a590",
+        "bytes": 68
+      },
+      {
+        "path": "logs/integrity-valid-scoped.log",
+        "sha256": "90c5f9604e45f302437c9b7059516cd7799fff87a38d93724f715dc01bb2e4f8",
+        "bytes": 355
+      },
+      {
+        "path": "logs/launcher-check-launch-errors.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "logs/launcher-check-v4.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "logs/launcher-check.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "logs/launcher-password-change.log",
+        "sha256": "9bd47a71858a50e3f1b0e2d630af85274ee3b9ed9462458c355222a9cc43c53c",
+        "bytes": 145
+      },
+      {
+        "path": "logs/launcher-password-live.log",
+        "sha256": "723484648a3bd7068edc1a35505dc4d7042360d8f6172568079fcce4ad535b1f",
+        "bytes": 2386
+      },
+      {
+        "path": "logs/MultiplayerFifthChecks.log",
+        "sha256": "e743d16ac4fb38a9999a233346ed53dc0ad6f2e825785d75780a76fac6ecc0b0",
+        "bytes": 107039
+      },
+      {
+        "path": "logs/MultiplayerFourthChecks.log",
+        "sha256": "a0665641ec6fd9bbbf97ab1a746fc2142bbe1e3daab2241afbbe7686120b5d45",
+        "bytes": 110126
+      },
+      {
+        "path": "logs/MultiplayerNineChecks.log",
+        "sha256": "6339d2bf3e5281cfb692c79353f32cb92a19f1c99e92c6d7f70999d797b21c0c",
+        "bytes": 13631
+      },
+      {
+        "path": "logs/MultiplayerSixChecks.log",
+        "sha256": "dbf5d28606ba7e879cab4b1f3c736ece0a91e869f4a6d026ae4571a0ce29dfd8",
+        "bytes": 42679
+      },
+      {
+        "path": "logs/MultiplayerTenChecks.log",
+        "sha256": "a4917e872f26abebe63fde26a87b841dbf2189eddd6abb07ccad18238968a8f8",
+        "bytes": 39103
+      },
+      {
+        "path": "logs/MultiplayerThirdChecks.log",
+        "sha256": "916a3517c8eb0abcc420a7578f099113fad5b44b243ecf56dd52ab6efda5b0eb",
+        "bytes": 1076962
+      },
+      {
+        "path": "logs/network-stability-file-pg.log",
+        "sha256": "7b289de8ac256c460a204ef36c57690c923604ca3b7ff9d5a568d9555672717f",
+        "bytes": 238
+      },
+      {
+        "path": "logs/ordered-patch-already-matches.log",
+        "sha256": "5f6d7d85291c5a558eb69f4b9465a52a7d4c99593268e970305c6c44aab7c367",
+        "bytes": 148
+      },
+      {
+        "path": "logs/ordered-patch-apply.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "logs/ordered-patch-default-no-source.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "logs/ordered-patch-late-corruption.log",
+        "sha256": "612af6b7a01d47f2ff9bc791c742203a684362dc821050a5963779865d63d93f",
+        "bytes": 40
+      },
+      {
+        "path": "logs/ordered-patch-preview.log",
+        "sha256": "4d8bca7b5b536c25d93f5adb7606faa2b5a7e6073645e3c0f3a40e452c771c4d",
+        "bytes": 153
+      },
+      {
+        "path": "logs/ordered-patch-selfcheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "logs/password-file-pg.log",
+        "sha256": "2689a54fd64737930c4559470a01245d1b3edc25aa8ee8d9068d89267c049ec8",
+        "bytes": 224
+      },
+      {
+        "path": "logs/real-http-gm-pg.log",
+        "sha256": "79bf2e1f1b7d03d9b5be85c7e40225a6efcc03f730c0d82881f072202eefefa8",
+        "bytes": 831
+      },
+      {
+        "path": "logs/restore-preflight.log",
+        "sha256": "1bf6868ef48ae106244e238059532d791bec1125280fba2e57a198410ce9f884",
+        "bytes": 3890
+      },
+      {
+        "path": "logs/reuse-worktree.log",
+        "sha256": "dc94f55d19847eb825a534143b55f7907f863d992d1906f87a340051044cd930",
+        "bytes": 77
+      },
+      {
+        "path": "logs/server-53.log",
+        "sha256": "2f8ffee5670c151b2cb02530718c79292095cb3b4cdc8216f324a68e310b9419",
+        "bytes": 1481
+      },
+      {
+        "path": "logs/TownHandoffChecks.log",
+        "sha256": "d7af6218850867b6bcf680766469fc83b9ee3b5bb85bd4d43b5bdb050955bde1",
+        "bytes": 4473
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "launcher.password_change_live",
+        "method": "launcher.password_change_live",
+        "capability": "exact frozen production DnfBridge PasswordChangeClient to actual FreshRoot on authorized 127.0.0.1:5052; new file fixture; post-success response loss injected at HTTP transport boundary, never real user or game",
+        "observed": {
+          "exitCode": 0,
+          "checks": 23,
+          "frozenBinariesMatched": true,
+          "fixedListenersReleased": true,
+          "remainingFixedListeners": [],
+          "realGuiVerified": false,
+          "logs": [
+            "logs/launcher-password-live.log"
+          ],
+          "registeredAndVerified": true,
+          "oldRejectedAndNewAccepted": true,
+          "unknownNoRetry": true,
+          "manualRevalidationAndDurability": true,
+          "fixtureRemoved": true,
+          "noPlaintext": true
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/frozenBinariesMatched",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/registeredAndVerified",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/oldRejectedAndNewAccepted",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/unknownNoRetry",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/manualRevalidationAndDurability",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/fixtureRemoved",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/noPlaintext",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/fixedListenersReleased",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/realGuiVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/checks",
+            "minimum": 23,
+            "actual": 23,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "server.http_gm_persistence",
+        "method": "server.http_gm_persistence",
+        "capability": "real isolated server + GM + PostgreSQL; fixed loopback ports require coordination",
+        "observed": {
+          "exitCode": 0,
+          "httpAuth": true,
+          "roles": 2,
+          "persisted": true,
+          "pgStopped": true,
+          "fixedListenersReleased": true,
+          "remainingFixedListeners": [],
+          "logs": [
+            "logs/real-http-gm-pg.log"
+          ]
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/httpAuth",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/roles",
+            "equals": 2,
+            "actual": 2,
+            "status": "PASS"
+          },
+          {
+            "path": "/persisted",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/pgStopped",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/fixedListenersReleased",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "gm.credentials_web",
+        "method": "gm.credentials_web",
+        "capability": "actual Web to FreshRoot and independent PG ban/unban, exact ticket/session and role verification; fixed loopback opt-in; no client GUI or grant",
+        "observed": {
+          "exitCode": 0,
+          "credentialWebChecks": 51,
+          "frozenBinariesMatched": true,
+          "ownedPgStopped": true,
+          "ownedChildrenStopped": true,
+          "fixtureRemoved": true,
+          "temporaryCredentialsRemoved": true,
+          "fixedListenersReleased": true,
+          "remainingFixedListeners": [],
+          "persistentBanAndUnban": true,
+          "oldTicketRejected": true,
+          "ordinaryRoleWritesRejected": true,
+          "realGuiVerified": false,
+          "logs": [
+            "logs/gm-credential-web.log"
+          ],
+          "nestedEvidence": [
+            {
+              "path": "wrapper-evidence/gm-credential-web-result.txt",
+              "sha256": "40c930c04cfd85afdb3dcc2778f4e285bb85c55daa343c34f682f1d0472fe88d",
+              "bytes": 3052
+            }
+          ]
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/credentialWebChecks",
+            "minimum": 51,
+            "actual": 51,
+            "status": "PASS"
+          },
+          {
+            "path": "/frozenBinariesMatched",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/ownedPgStopped",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/ownedChildrenStopped",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/fixtureRemoved",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/temporaryCredentialsRemoved",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/fixedListenersReleased",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/persistentBanAndUnban",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/oldTicketRejected",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/ordinaryRoleWritesRejected",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/realGuiVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "launcher.offline",
+        "method": "launcher.offline",
+        "capability": "WPF constructor/prelaunch validation only",
+        "observed": {
+          "exitCode": 0,
+          "completed": 3,
+          "profileUnchanged": true,
+          "logs": [
+            "logs/launcher-check-launch-errors.log",
+            "logs/launcher-check.log",
+            "logs/launcher-check-v4.log"
+          ],
+          "graphicalGame": false
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/completed",
+            "equals": 3,
+            "actual": 3,
+            "status": "PASS"
+          },
+          {
+            "path": "/profileUnchanged",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "launcher.ordered_patch",
+        "method": "launcher.ordered_patch",
+        "capability": "format 2 local pinned-hash preview and ordered copy publication; synthetic file fixture, no real client",
+        "observed": {
+          "selfCheckExitCode": 0,
+          "defaultSourceDisabled": true,
+          "previewExitCode": 0,
+          "previewVerified": true,
+          "lateCorruptionExitCode": 4,
+          "lateCorruptionRejected": true,
+          "applyExitCode": 0,
+          "receiptVerified": true,
+          "alreadyMatchesExitCode": 0,
+          "alreadyMatchesVerified": true,
+          "originalUnchanged": true,
+          "realClientModified": false,
+          "logs": [
+            "logs/ordered-patch-selfcheck.log",
+            "logs/ordered-patch-default-no-source.log",
+            "logs/ordered-patch-preview.log",
+            "logs/ordered-patch-late-corruption.log",
+            "logs/ordered-patch-apply.log",
+            "logs/ordered-patch-already-matches.log"
+          ]
+        },
+        "expectations": [
+          {
+            "path": "/selfCheckExitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/defaultSourceDisabled",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/previewExitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/previewVerified",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/lateCorruptionExitCode",
+            "equals": 4,
+            "actual": 4,
+            "status": "PASS"
+          },
+          {
+            "path": "/lateCorruptionRejected",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/applyExitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/receiptVerified",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/alreadyMatchesExitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/alreadyMatchesVerified",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/originalUnchanged",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/realClientModified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "launcher.integrity_audit",
+        "method": "launcher.integrity_audit",
+        "capability": "issuer-pinned local resource manifest, read-only listed-file audit, actual production CLI statuses 0/4/5/6, two private NTFS junctions rejected and removed; no real client, script/key prerequisite, network, GUI or updater",
+        "observed": {
+          "selfCheckExitCode": 0,
+          "selfCheckAssertions": 46,
+          "selfCheckLinkFixtures": 0,
+          "defaultSourceExitCode": 5,
+          "validExitCode": 0,
+          "validScopeVerified": true,
+          "differenceExitCode": 6,
+          "differenceVerified": true,
+          "linkedMediaExitCode": 4,
+          "junctionsVerified": true,
+          "junctionsRemoved": true,
+          "badPinExitCode": 4,
+          "traversalExitCode": 4,
+          "unapprovedEntryExitCode": 4,
+          "nestedMediaExitCode": 4,
+          "sourceUnchanged": true,
+          "metadataUnchanged": true,
+          "profileUnchanged": true,
+          "scriptAndKeyNotRequested": true,
+          "realClientModified": false,
+          "realGuiVerified": false,
+          "logs": [
+            "logs/integrity-selfcheck.log",
+            "logs/integrity-default-unconfigured.log",
+            "logs/integrity-valid-scoped.log",
+            "logs/integrity-junction-create.log",
+            "logs/integrity-difference-and-junction.log",
+            "logs/integrity-linked-media-root.log",
+            "logs/integrity-junction-remove.log",
+            "logs/integrity-bad-publisher-pin.log",
+            "logs/integrity-trusted-pin-invalid-traversal.log",
+            "logs/integrity-trusted-pin-unapproved-path.log",
+            "logs/integrity-nested-media-rejected.log"
+          ]
+        },
+        "expectations": [
+          {
+            "path": "/selfCheckExitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/defaultSourceExitCode",
+            "equals": 5,
+            "actual": 5,
+            "status": "PASS"
+          },
+          {
+            "path": "/validExitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/validScopeVerified",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/differenceExitCode",
+            "equals": 6,
+            "actual": 6,
+            "status": "PASS"
+          },
+          {
+            "path": "/differenceVerified",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/linkedMediaExitCode",
+            "equals": 4,
+            "actual": 4,
+            "status": "PASS"
+          },
+          {
+            "path": "/badPinExitCode",
+            "equals": 4,
+            "actual": 4,
+            "status": "PASS"
+          },
+          {
+            "path": "/traversalExitCode",
+            "equals": 4,
+            "actual": 4,
+            "status": "PASS"
+          },
+          {
+            "path": "/unapprovedEntryExitCode",
+            "equals": 4,
+            "actual": 4,
+            "status": "PASS"
+          },
+          {
+            "path": "/nestedMediaExitCode",
+            "equals": 4,
+            "actual": 4,
+            "status": "PASS"
+          },
+          {
+            "path": "/junctionsVerified",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/junctionsRemoved",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/sourceUnchanged",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/profileUnchanged",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/scriptAndKeyNotRequested",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/realClientModified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/realGuiVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/selfCheckAssertions",
+            "minimum": 46,
+            "actual": 46,
+            "status": "PASS"
+          },
+          {
+            "path": "/metadataUnchanged",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "launcher.password_change",
+        "method": "launcher.password_change",
+        "capability": "unshown control construction, transport/policy/classification self-check; no actual user or network",
+        "observed": {
+          "exitCode": 0,
+          "checks": 76,
+          "profileUnchanged": true,
+          "realGuiVerified": false,
+          "logs": [
+            "logs/launcher-password-change.log"
+          ]
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/profileUnchanged",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/realGuiVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/checks",
+            "minimum": 76,
+            "actual": 76,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "server.password_change",
+        "method": "server.password_change",
+        "capability": "actual FreshRoot credential-change file and isolated dynamic PostgreSQL test, durability, rejection, invalidation and audit",
+        "observed": {
+          "exitCode": 0,
+          "passwordChecks": 149,
+          "fileAndActualPostgres": true,
+          "ownedPgStopped": true,
+          "temporaryCredentialsRemoved": true,
+          "logs": [
+            "logs/password-file-pg.log"
+          ],
+          "nestedEvidence": [
+            {
+              "path": "password/password-v4-pg-run-m04z_7h_/initdb.stdout",
+              "sha256": "0f5ff9e16190bec146e970e8544bd8b7b8899fc3ae56c0555088464414f9350c",
+              "bytes": 1203
+            },
+            {
+              "path": "password/password-v4-pg-run-m04z_7h_/password-file-and-pg.stdout",
+              "sha256": "c194e1750d95d8979a2afee584b4d106d8bb6e3c0e674a33a1284001aed0e7ea",
+              "bytes": 38616
+            },
+            {
+              "path": "password/password-v4-pg-run-m04z_7h_/pg-status-after-stop.stdout",
+              "sha256": "00e9e2231199060045479aeef60a466d575acde1f92e0f1567df14db2d3dc4b1",
+              "bytes": 27
+            },
+            {
+              "path": "password/password-v4-pg-run-m04z_7h_/pg-status-before-stop.stdout",
+              "sha256": "8b231ba53c7a40440e1cb5f5ee3f7d4d254a55fba999ef3a09f7132fa2407c3e",
+              "bytes": 260
+            },
+            {
+              "path": "password/password-v4-pg-run-m04z_7h_/pg.stdout",
+              "sha256": "41f4b74d32aacef45bd207aa97524a65af761e7aaa96fa368d78cdb0801685a7",
+              "bytes": 2222
+            },
+            {
+              "path": "password/password-v4-pg-run-m04z_7h_/start-pg.stdout",
+              "sha256": "46038efb813fbca18a92272496901190638dea3f97b51f7af0daa1ca2eb13818",
+              "bytes": 54
+            },
+            {
+              "path": "password/password-v4-pg-run-m04z_7h_/stop-owned-pg.stdout",
+              "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb",
+              "bytes": 58
+            }
+          ]
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/fileAndActualPostgres",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/ownedPgStopped",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/temporaryCredentialsRemoved",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/passwordChecks",
+            "minimum": 149,
+            "actual": 149,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "server.dynamic",
+        "method": "server.dynamic",
+        "capability": "server dynamic loopback and concurrency regression",
+        "observed": {
+          "exitCode": 0,
+          "assertions": 53,
+          "logs": [
+            "logs/server-53.log"
+          ]
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/assertions",
+            "minimum": 53,
+            "actual": 53,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "server.network_stability",
+        "method": "server.network_stability",
+        "capability": "actual short local three-source IPv4, dynamically allocated HTTP/game/relay transport, exact party/handoff/relay and bounded reconnect on file and isolated PostgreSQL; no WAN, GUI or duration acceptance",
+        "observed": {
+          "exitCode": 0,
+          "wrapperInitialized": true,
+          "dynamicLoopbackOnly": true,
+          "selectedPgPort": 63874,
+          "ownedPgStopped": true,
+          "dynamicPortClosed": true,
+          "temporaryCredentialsRemoved": true,
+          "recoveryCleanupUsed": false,
+          "logs": [
+            "logs/network-stability-file-pg.log"
+          ],
+          "nestedEvidence": [
+            {
+              "path": "network-stability/network-stability-pg-run-wks3alzc/initdb.stdout",
+              "sha256": "bb4190a9998331ad021906484c298fdade27b7a65e25568515ed0a9139e3c490",
+              "bytes": 1232
+            },
+            {
+              "path": "network-stability/network-stability-pg-run-wks3alzc/network-file-and-pg.stdout",
+              "sha256": "0be65d2640c9130250e0cb53b0b564cb73fadb9acbc1c086301272f4cb94cd0d",
+              "bytes": 197446
+            },
+            {
+              "path": "network-stability/network-stability-pg-run-wks3alzc/pg-status-after-stop.stdout",
+              "sha256": "00e9e2231199060045479aeef60a466d575acde1f92e0f1567df14db2d3dc4b1",
+              "bytes": 27
+            },
+            {
+              "path": "network-stability/network-stability-pg-run-wks3alzc/pg-status-before-stop.stdout",
+              "sha256": "fef1046c826aab23fff434ed2c995c51cb2397097fde19b58d67143988980064",
+              "bytes": 275
+            },
+            {
+              "path": "network-stability/network-stability-pg-run-wks3alzc/pg.stdout",
+              "sha256": "d31af9fa5630eef5e478c44eb83ad07017bf62e1433254631b77a91aae44f8b9",
+              "bytes": 1556
+            },
+            {
+              "path": "network-stability/network-stability-pg-run-wks3alzc/start-pg.stdout",
+              "sha256": "46038efb813fbca18a92272496901190638dea3f97b51f7af0daa1ca2eb13818",
+              "bytes": 54
+            },
+            {
+              "path": "network-stability/network-stability-pg-run-wks3alzc/stop-owned-pg.stdout",
+              "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb",
+              "bytes": 58
+            }
+          ],
+          "networkChecks": 241,
+          "confirmedDefects": 0,
+          "fileAndActualPostgres": true,
+          "realWanVerified": false,
+          "longDurationVerified": false,
+          "realGuiVerified": false,
+          "exactPartySeats": true,
+          "relayIsolationAndCleanup": true,
+          "oneUseHandoff": true,
+          "shortReconnectCleanup": true,
+          "hubCapacityTransfer": true,
+          "pgNoFileFallback": true,
+          "assertionLinesMatchCount": true,
+          "noDefects": true
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/confirmedDefects",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/fileAndActualPostgres",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/assertionLinesMatchCount",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/dynamicLoopbackOnly",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/ownedPgStopped",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/dynamicPortClosed",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/temporaryCredentialsRemoved",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/recoveryCleanupUsed",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/exactPartySeats",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/relayIsolationAndCleanup",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/oneUseHandoff",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/shortReconnectCleanup",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/hubCapacityTransfer",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/pgNoFileFallback",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/noDefects",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/realWanVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/longDurationVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/realGuiVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/networkChecks",
+            "minimum": 241,
+            "actual": 241,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "server.credentials",
+        "method": "server.credentials",
+        "capability": "persistent account ban/unban, old-schema migration, precise credential/session/ticket invalidation, failure rollback and actual isolated PostgreSQL; no password change or GUI",
+        "observed": {
+          "exitCode": 0,
+          "credentialChecks": 89,
+          "fileAndActualPostgres": true,
+          "ownedPgStopped": true,
+          "temporaryCredentialsRemoved": true,
+          "logs": [
+            "logs/credentials-file-pg.log"
+          ],
+          "nestedEvidence": [
+            {
+              "path": "credentials/credential-v4-pg-run-ew6bugry/credential-file-and-pg.stdout",
+              "sha256": "cbfd9c7637ffe0910dcda8819f6f55cf9e3d7a034b34e36478d085c24d33f7ff",
+              "bytes": 36968
+            },
+            {
+              "path": "credentials/credential-v4-pg-run-ew6bugry/initdb.stdout",
+              "sha256": "35b41e0b523eaa3bb13d2b61196cbe25714a665cd87d2a584d50f67d005e6c25",
+              "bytes": 1211
+            },
+            {
+              "path": "credentials/credential-v4-pg-run-ew6bugry/pg-status-after-stop.stdout",
+              "sha256": "00e9e2231199060045479aeef60a466d575acde1f92e0f1567df14db2d3dc4b1",
+              "bytes": 27
+            },
+            {
+              "path": "credentials/credential-v4-pg-run-ew6bugry/pg-status-before-stop.stdout",
+              "sha256": "f6df9383570d05c111a05c35135286fb791491f30142c8ff093cbe8fe823fa25",
+              "bytes": 265
+            },
+            {
+              "path": "credentials/credential-v4-pg-run-ew6bugry/pg.stdout",
+              "sha256": "30a9b60fed31d5a9efe9d325ead13739ce97d816b56088e933a0322f5d8c3c4c",
+              "bytes": 2935
+            },
+            {
+              "path": "credentials/credential-v4-pg-run-ew6bugry/start-pg.stdout",
+              "sha256": "46038efb813fbca18a92272496901190638dea3f97b51f7af0daa1ca2eb13818",
+              "bytes": 54
+            },
+            {
+              "path": "credentials/credential-v4-pg-run-ew6bugry/stop-owned-pg.stdout",
+              "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb",
+              "bytes": 58
+            }
+          ],
+          "passwordChangeVerified": false
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/credentialChecks",
+            "minimum": 89,
+            "actual": 89,
+            "status": "PASS"
+          },
+          {
+            "path": "/fileAndActualPostgres",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/ownedPgStopped",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/temporaryCredentialsRemoved",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "gm.permissions",
+        "method": "gm.permissions",
+        "capability": "real GM HTTP against isolated synthetic IPC",
+        "observed": {
+          "exitCode": 0,
+          "passLines": 68,
+          "summary": true,
+          "logs": [
+            "logs/gm-40.log"
+          ]
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/passLines",
+            "minimum": 40,
+            "actual": 68,
+            "status": "PASS"
+          },
+          {
+            "path": "/summary",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "gm.batch_plan",
+        "method": "gm.batch_plan",
+        "capability": "isolated real production planner validation; no Web/IPC delivery, grant execution or persistent idempotency",
+        "observed": {
+          "exitCode": 0,
+          "checks": 30,
+          "planningOnly": true,
+          "grantDeliveryVerified": false,
+          "logs": [
+            "logs/gm-batch-plan.log"
+          ]
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/checks",
+            "minimum": 30,
+            "actual": 30,
+            "status": "PASS"
+          },
+          {
+            "path": "/planningOnly",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/grantDeliveryVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "server.batch_items",
+        "method": "server.batch_items",
+        "capability": "actual single-owner bounded six-item offline inventory grant and durable receipt, real file+isolated dynamic PostgreSQL and IPC; no real player, mail, arbitrary item, Web or GUI grant",
+        "observed": {
+          "exitCode": 0,
+          "wrapperInitialized": true,
+          "dynamicLoopbackOnly": true,
+          "selectedPgPort": 64449,
+          "ownedPgStopped": true,
+          "dynamicPortClosed": true,
+          "temporaryCredentialsRemoved": true,
+          "recoveryCleanupUsed": false,
+          "logs": [
+            "logs/batch-items-file-pg.log"
+          ],
+          "nestedEvidence": [
+            {
+              "path": "batch-items/batch-items-pg-run-1i5kuoog/batch-items-file-and-pg.stdout",
+              "sha256": "a4a45833b135c9ca5828744841efe33b05e3c3dd413f25dc072733f723c17f15",
+              "bytes": 34064
+            },
+            {
+              "path": "batch-items/batch-items-pg-run-1i5kuoog/initdb.stdout",
+              "sha256": "5ef5379dd3dbc2f6dd82b0228d7328193e2da6f4fdad2790c47d2cb4a6805343",
+              "bytes": 1208
+            },
+            {
+              "path": "batch-items/batch-items-pg-run-1i5kuoog/pg-status-after-stop.stdout",
+              "sha256": "00e9e2231199060045479aeef60a466d575acde1f92e0f1567df14db2d3dc4b1",
+              "bytes": 27
+            },
+            {
+              "path": "batch-items/batch-items-pg-run-1i5kuoog/pg-status-before-stop.stdout",
+              "sha256": "6e2b84e86692e7b9ae85f22aa044f1bdb9aef21aa05bef0784b0d94863fa364b",
+              "bytes": 263
+            },
+            {
+              "path": "batch-items/batch-items-pg-run-1i5kuoog/pg.stdout",
+              "sha256": "f90b6030cb6117a60b963e08de241c9316aae22c110761054416fe61a4b3a975",
+              "bytes": 3322
+            },
+            {
+              "path": "batch-items/batch-items-pg-run-1i5kuoog/start-pg.stdout",
+              "sha256": "46038efb813fbca18a92272496901190638dea3f97b51f7af0daa1ca2eb13818",
+              "bytes": 54
+            },
+            {
+              "path": "batch-items/batch-items-pg-run-1i5kuoog/stop-owned-pg.stdout",
+              "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb",
+              "bytes": 58
+            }
+          ],
+          "batchChecks": 134,
+          "assertionLinesMatchCount": true,
+          "fileAndActualPostgres": true,
+          "mailDeliveryVerified": false,
+          "arbitraryItemGrantVerified": false,
+          "webGrantVerified": false,
+          "realGuiVerified": false,
+          "boundedWhitelist": true,
+          "readOnlyPreview": true,
+          "atomicExactlyOnce": true,
+          "offlineOwnerGuard": true,
+          "noMailOrAuctionWrites": true,
+          "pgAtomicMigrationAndFailureGuards": true,
+          "fileDamagedReceiptRejected": true
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/assertionLinesMatchCount",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/fileAndActualPostgres",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/dynamicLoopbackOnly",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/ownedPgStopped",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/dynamicPortClosed",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/temporaryCredentialsRemoved",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/recoveryCleanupUsed",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/boundedWhitelist",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/readOnlyPreview",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/atomicExactlyOnce",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/offlineOwnerGuard",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/noMailOrAuctionWrites",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/pgAtomicMigrationAndFailureGuards",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/fileDamagedReceiptRejected",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/mailDeliveryVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/arbitraryItemGrantVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/webGrantVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/realGuiVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/batchChecks",
+            "minimum": 134,
+            "actual": 134,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "gm.authoritative_preview",
+        "method": "gm.authoritative_preview",
+        "capability": "real compiled Web read-only owner IPC plus private dynamic PostgreSQL, exact current and historical preview, one explicit synthetic owner grant; zero Web grants, no production data or GUI",
+        "observed": {
+          "exitCode": 0,
+          "webChecks": 43,
+          "frozenBinariesMatched": true,
+          "dynamicLoopbackOnly": true,
+          "dynamicPorts": [
+            64741,
+            64722
+          ],
+          "dynamicPortsClosed": true,
+          "temporaryCredentialsRemoved": true,
+          "fixtureRemoved": true,
+          "webGrants": 0,
+          "ownerFixtureGrants": 1,
+          "realGuiVerified": false,
+          "publicNetworkVerified": false,
+          "logs": [
+            "logs/gm-authoritative-preview.log"
+          ],
+          "nestedEvidence": [
+            {
+              "path": "wrapper-evidence/gm-authoritative-preview-result.txt",
+              "sha256": "af2aecd4ed6030cfde6ac3bd16daf860c5940a78e7006697194009655b45e811",
+              "bytes": 3845
+            }
+          ],
+          "roleAndCatalog": true,
+          "readOnlyAndDenials": true,
+          "historicalReceipt": true,
+          "sessionEligibility": true,
+          "cleaned": true,
+          "assertionLinesMatchCount": true
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/frozenBinariesMatched",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/dynamicLoopbackOnly",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/dynamicPortsClosed",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/temporaryCredentialsRemoved",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/fixtureRemoved",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/webGrants",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/ownerFixtureGrants",
+            "equals": 1,
+            "actual": 1,
+            "status": "PASS"
+          },
+          {
+            "path": "/realGuiVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/publicNetworkVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/roleAndCatalog",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/readOnlyAndDenials",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/historicalReceipt",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/sessionEligibility",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/cleaned",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/assertionLinesMatchCount",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/webChecks",
+            "minimum": 43,
+            "actual": 43,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "postgres.multiplayer",
+        "method": "postgres.multiplayer",
+        "capability": "seven existing server suites on disposable file and local PostgreSQL stores",
+        "observed": {
+          "exitCode": 0,
+          "suitesPassed": 7,
+          "suites": [
+            {
+              "suite": "TownHandoffChecks",
+              "exitCode": 0,
+              "assertions": 3,
+              "townModes": [
+                0,
+                35,
+                623
+              ],
+              "pgBranchObserved": null,
+              "status": "PASS",
+              "log": "logs/TownHandoffChecks.log"
+            },
+            {
+              "suite": "MultiplayerThirdChecks",
+              "exitCode": 0,
+              "assertions": 5045,
+              "pgBranchObserved": true,
+              "requiredStageCountPerBranch": 6,
+              "missingStages": {
+                "file": [],
+                "PostgreSQL": []
+              },
+              "status": "PASS",
+              "log": "logs/MultiplayerThirdChecks.log"
+            },
+            {
+              "suite": "MultiplayerFourthChecks",
+              "exitCode": 0,
+              "assertions": 535,
+              "pgBranchObserved": true,
+              "requiredStageCountPerBranch": 6,
+              "missingStages": {
+                "file": [],
+                "PostgreSQL": []
+              },
+              "status": "PASS",
+              "log": "logs/MultiplayerFourthChecks.log"
+            },
+            {
+              "suite": "MultiplayerFifthChecks",
+              "exitCode": 0,
+              "assertions": 2475,
+              "pgBranchObserved": true,
+              "requiredStageCountPerBranch": 21,
+              "missingStages": {
+                "file": [],
+                "PostgreSQL": []
+              },
+              "status": "PASS",
+              "log": "logs/MultiplayerFifthChecks.log"
+            },
+            {
+              "suite": "MultiplayerSixChecks",
+              "exitCode": 0,
+              "assertions": 355,
+              "pgBranchObserved": true,
+              "requiredStageCountPerBranch": 8,
+              "missingStages": {
+                "file": [],
+                "PostgreSQL": []
+              },
+              "status": "PASS",
+              "log": "logs/MultiplayerSixChecks.log"
+            },
+            {
+              "suite": "MultiplayerNineChecks",
+              "exitCode": 0,
+              "assertions": 726,
+              "pgBranchObserved": true,
+              "requiredStageCountPerBranch": 11,
+              "missingStages": {
+                "combined": []
+              },
+              "status": "PASS",
+              "log": "logs/MultiplayerNineChecks.log"
+            },
+            {
+              "suite": "MultiplayerTenChecks",
+              "exitCode": 0,
+              "assertions": 479,
+              "pgBranchObserved": true,
+              "requiredStageCountPerBranch": 11,
+              "missingStages": {
+                "file": [],
+                "PostgreSQL": []
+              },
+              "status": "PASS",
+              "log": "logs/MultiplayerTenChecks.log"
+            }
+          ],
+          "pgStopped": true
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/suitesPassed",
+            "equals": 7,
+            "actual": 7,
+            "status": "PASS"
+          },
+          {
+            "path": "/pgStopped",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "postgres.backup_restore",
+        "method": "postgres.backup_restore",
+        "capability": "actual CLI backup integrity and restore into a fresh cluster",
+        "observed": {
+          "exitCode": 0,
+          "restoredFixture": true,
+          "sourcePreserved": true,
+          "pgStopped": true,
+          "logs": [
+            "logs/backup-restore.log"
+          ]
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/restoredFixture",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/sourcePreserved",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/pgStopped",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "postgres.restore_preflight",
+        "method": "postgres.restore_preflight",
+        "capability": "actual synthetic PostgreSQL archives created in one dynamic private fixture then all preflight offline, strict hash/TOC/schema/baseline/full-stream/ACL/target rejection; no actual restore, complete business recovery or real dataset; version-aware legacy 52 or receipt-table/PK/data-shape-aware 58, never claims receipt history completeness",
+        "observed": {
+          "exitCode": 0,
+          "preflightChecks": 58,
+          "assertionLinesMatchCount": true,
+          "actualSyntheticPgArchiveObserved": true,
+          "frozenPreflightContract": "receipt-aware-v4",
+          "requiredPreflightChecks": 58,
+          "versionedChecksSatisfied": true,
+          "dynamicLoopbackOnly": true,
+          "selectedPgPort": 65176,
+          "dynamicPortClosed": true,
+          "temporaryRootEmpty": true,
+          "temporaryCredentialsRemoved": true,
+          "recoveryCleanupUsed": false,
+          "restoreExecuted": false,
+          "realDatabaseAccessed": false,
+          "completeBusinessRecoveryVerified": false,
+          "logs": [
+            "logs/restore-preflight.log"
+          ],
+          "archiveCoreShapeDecoded": true,
+          "corruptArchiveRejected": true,
+          "pathAclAndTargetGuard": true,
+          "offlineNoMutation": true,
+          "sourcePgStoppedBeforePreflight": true,
+          "privateFixtureCleaned": true,
+          "receiptContractObserved": true,
+          "receiptLedgerShapeVerified": true,
+          "receiptHistoryCompletenessVerified": false,
+          "cliRedacted": true
+        },
+        "expectations": [
+          {
+            "path": "/exitCode",
+            "equals": 0,
+            "actual": 0,
+            "status": "PASS"
+          },
+          {
+            "path": "/assertionLinesMatchCount",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/dynamicLoopbackOnly",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/dynamicPortClosed",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/temporaryRootEmpty",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/temporaryCredentialsRemoved",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/recoveryCleanupUsed",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/archiveCoreShapeDecoded",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/corruptArchiveRejected",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/pathAclAndTargetGuard",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/offlineNoMutation",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/sourcePgStoppedBeforePreflight",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/privateFixtureCleaned",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/cliRedacted",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/restoreExecuted",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/realDatabaseAccessed",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/completeBusinessRecoveryVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          },
+          {
+            "path": "/preflightChecks",
+            "minimum": 52,
+            "actual": 58,
+            "status": "PASS"
+          },
+          {
+            "path": "/actualSyntheticPgArchiveObserved",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/versionedChecksSatisfied",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/receiptContractObserved",
+            "equals": true,
+            "actual": true,
+            "status": "PASS"
+          },
+          {
+            "path": "/receiptHistoryCompletenessVerified",
+            "equals": false,
+            "actual": false,
+            "status": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "id": "client.real_scene",
+        "method": "client.real_scene",
+        "capability": "requires a legitimate matching client adapter/user-approved real client observation; not available",
+        "status": "BLOCKED",
+        "reason": "No legitimate V34.1.6.0 client driver observed. Real UI/role/town/dungeon not verified; Windows 740 was last observed."
+      }
+    ],
+    "status": "BLOCKED",
+    "serverAutomationStatus": "PASS",
+    "selectedAutomationStatus": "PASS",
+    "scope": "full",
+    "realClientVerified": false,
+    "reusedWorktree": true,
+    "executionOrder": "All three fixed scenes first, then every remaining allowlisted scene exactly once; explicit no-fixed switch after fixed phase.",
+    "fixedPhaseEvidence": {
+      "relativePath": "fixed-phase-complete.json",
+      "sha256": "f3d587013ec5b463be21c626130bc43a500a47518a3e48e2f4acf894cfb6a934",
+      "phase": "fixed-phase-complete",
+      "fixedScenes": {
+        "launcher.password_change_live": "PASS",
+        "server.http_gm_persistence": "PASS",
+        "gm.credentials_web": "PASS"
+      },
+      "ports": [
+        5051,
+        5052,
+        7001,
+        10019,
+        10068,
+        20000,
+        20001,
+        20002,
+        20003,
+        20004,
+        20005,
+        20006,
+        20007,
+        20008,
+        20009,
+        20010,
+        20011,
+        20012,
+        20013,
+        20014,
+        20015,
+        20016,
+        20017,
+        20018,
+        20019,
+        20020,
+        20021,
+        20022,
+        20023,
+        20024,
+        20025,
+        20181
+      ],
+      "remainingExactOrWildcardListeners": [],
+      "noFurtherFixedScenes": true
+    }
+  },
+  "nonGuiScenesPassed": 18,
+  "nonGuiScenesCount": 18,
+  "realGuiVerified": false,
+  "fullStatus": "BLOCKED solely real GUI observation",
+  "packaging": {
+    "windows": {
+      "artifactDirectory": "artifacts/ElfPoem-100-Windows-local-8d2fb6c",
+      "manifestSha256": "851e75dc5d07e26943d4069eeaabbc9b28cc7185f874b9060aa01b2ed409b3b0",
+      "filesVerifiedAtPublication": 41,
+      "manifest": {
+        "schema": "elf100-windows-local-candidate/1",
+        "sourceCommit": "8d2fb6c3051b2a2af3aa35309665b6eae863a04e",
+        "qaReportSha256": "5487d1938a34241a09d39f0279e2c61b676e5d9713349aa0e5ea15be399b4692",
+        "packagerSha256": "e26f665e47327ca621a251fdfe18aeff6e0248bd7cd2aaa482afb75d7c45b827",
+        "validation": {
+          "nonGuiAutomation": "PASS",
+          "realGui": "BLOCKED",
+          "windowsX64PeNativeVerified": true,
+          "framework": "Microsoft.NETCore.App 10 and WindowsDesktop.App 10 for launcher",
+          "localFileModeOnlyByDefault": true,
+          "publicNetworkEnabled": false,
+          "massGrantWebEnabled": false,
+          "realClientIncluded": false,
+          "existingPlayerStateIncluded": false
+        },
+        "files": [
+          {
+            "path": "gm/GmWeb.deps.json",
+            "bytes": 8736,
+            "sha256": "41fe41563bc075313fb30ceefa355c39a112210a63857e60fea7750582dc4444"
+          },
+          {
+            "path": "gm/GmWeb.dll",
+            "bytes": 252416,
+            "sha256": "e1c4b78470c3e43f10ef358be38c22688e3bbcdced0d3b83b40b53fb12ee83eb"
+          },
+          {
+            "path": "gm/GmWeb.exe",
+            "bytes": 162304,
+            "sha256": "e8a8614a4a2545b34d7b4b27c9b9708b02989800d676f47621749a4c628ca5dc"
+          },
+          {
+            "path": "gm/GmWeb.runtimeconfig.json",
+            "bytes": 342,
+            "sha256": "c230a317a54dd960bcbeb5f347f52e18dc665a26f7efda2159fced9a5ac7e097"
+          },
+          {
+            "path": "gm/index.html",
+            "bytes": 123423,
+            "sha256": "1f07a5a34908aab2959ffbc30348420a1e533227a74ac0b8f525597aded369a9"
+          },
+          {
+            "path": "gm/Microsoft.Data.Sqlite.dll",
+            "bytes": 177504,
+            "sha256": "7841927435be066c58a41d498fd067dcf98bf567985526472260ee092a18ab86"
+          },
+          {
+            "path": "gm/PvfLib.dll",
+            "bytes": 603136,
+            "sha256": "234d3a07b7221e58fcff75516a10b58ef0b29541c3fc120e95498105c4ff2215"
+          },
+          {
+            "path": "gm/runtimes/win-x64/native/e_sqlite3.dll",
+            "bytes": 1795072,
+            "sha256": "4dcbb2ad197d893355efa004257e048f2c850feb1078158f4baab0f7b53ac45f"
+          },
+          {
+            "path": "gm/SQLitePCLRaw.batteries_v2.dll",
+            "bytes": 5120,
+            "sha256": "94ac800c6b93ae50a025f247547781debe18391110667c5e242f51d8ac188ffb"
+          },
+          {
+            "path": "gm/SQLitePCLRaw.core.dll",
+            "bytes": 51200,
+            "sha256": "3d2ed8e186f124f988ebdb45d0354185b424357be2433bba0033ab9ec31bd25b"
+          },
+          {
+            "path": "gm/SQLitePCLRaw.provider.e_sqlite3.dll",
+            "bytes": 36864,
+            "sha256": "232990c8372aff30574eef9cc280b486ee6f39f8a66f83ea495dd0dbae98740c"
+          },
+          {
+            "path": "GM-V4-OPERATIONS.md",
+            "bytes": 12628,
+            "sha256": "7d8209aa5e805d9600524138b9b137f0babfcde8e95c11d32e7570cf07879ec0"
+          },
+          {
+            "path": "launcher/DnfBridge.deps.json",
+            "bytes": 421,
+            "sha256": "0879c85471bdca23698f938adc21866f51ccfe7a9d7a04c9c7127f217fc47988"
+          },
+          {
+            "path": "launcher/DnfBridge.dll",
+            "bytes": 164864,
+            "sha256": "d8a679022c537e10f66be2152b246785f7241eabf840fc13cf958fee7099fb81"
+          },
+          {
+            "path": "launcher/DnfBridge.exe",
+            "bytes": 162304,
+            "sha256": "f3944e5715e392c7abec48e9a118dd5cac9f8fe058d951c1ecf8913b6280dbcc"
+          },
+          {
+            "path": "launcher/DnfBridge.runtimeconfig.json",
+            "bytes": 519,
+            "sha256": "96bc2946dff8790400d652ec7f8de7bb043e954980d59470c112788b68a1fbd3"
+          },
+          {
+            "path": "launcher/launcher-v4.json",
+            "bytes": 178,
+            "sha256": "339d4f15b1dd909af2a569e9fb963a34fc6b355584e50778d699edbd18ed8c47"
+          },
+          {
+            "path": "launcher/使用说明.txt",
+            "bytes": 11082,
+            "sha256": "5d40dba7d211d03d4d099cbb63e24c3fa420896e59e63cd7c1da752520eef42a"
+          },
+          {
+            "path": "README-LOCAL-TEST.txt",
+            "bytes": 4146,
+            "sha256": "90680d8764ba1928a7add41ce1650489811d6686aad3886a13c5ccbecee1253f"
+          },
+          {
+            "path": "server/blade2021.json",
+            "bytes": 38131,
+            "sha256": "f2aab8232d1d2c9193d0947b86d6fa19157615a1296aa75fb0fcfc560545ee31"
+          },
+          {
+            "path": "server/FreshRoot.deps.json",
+            "bytes": 2568,
+            "sha256": "2e36e1004e1348bd0cca3bc187505a869b992a9e9f06b2859d64a35d76ad5f05"
+          },
+          {
+            "path": "server/FreshRoot.dll",
+            "bytes": 26624512,
+            "sha256": "0152c46cdfd8bdb44340d628ae9e2b95d348991fab1c3a9f6c00f9cb5f54678d"
+          },
+          {
+            "path": "server/FreshRoot.exe",
+            "bytes": 162304,
+            "sha256": "17e90ffb34cb5ef226c815f5c679458288edecff6a58c92138f9049d23f17c4e"
+          },
+          {
+            "path": "server/FreshRoot.runtimeconfig.json",
+            "bytes": 342,
+            "sha256": "c230a317a54dd960bcbeb5f347f52e18dc665a26f7efda2159fced9a5ac7e097"
+          },
+          {
+            "path": "server/Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+            "bytes": 63768,
+            "sha256": "67fa4325000db017dc0c35829b416f024f042d24efb868bcf17a895ee6500a93"
+          },
+          {
+            "path": "server/Microsoft.Extensions.Logging.Abstractions.dll",
+            "bytes": 65320,
+            "sha256": "45c22524218541717e4a0ade36847c1cda4921f5945b4975a1c78ddfe023d0b1"
+          },
+          {
+            "path": "server/Npgsql.dll",
+            "bytes": 1429504,
+            "sha256": "5406d26e745aff267098f30fb0da5b1507a13080b2066ee9003b071163d887c2"
+          },
+          {
+            "path": "server-data/channel_info.etc",
+            "bytes": 11458,
+            "sha256": "3dd5f2ee5981005f9b9d90c6fe4b740b735ab964ead336a103f6b47112f9ca10"
+          },
+          {
+            "path": "server-data/channel_info_s100.etc",
+            "bytes": 36635,
+            "sha256": "b25e6ecffd372efd8259a74cc2ec4586495cdff1bc97f96805b3262d9eff5605"
+          },
+          {
+            "path": "server-data/channel_info_s4.etc",
+            "bytes": 19879,
+            "sha256": "d675b4cef9a0891e2933cf64e4e7aa6badc0fb64628ca12cf993f91ff4311c77"
+          },
+          {
+            "path": "server-data/config.json",
+            "bytes": 495,
+            "sha256": "f034d5d8a99cdee93bbc6d2704e883bf9be0a3c825bf7c5e62c36b0f4a88f70c"
+          },
+          {
+            "path": "server-data/成长活动保留/blade.bin",
+            "bytes": 1048576,
+            "sha256": "7fea92a0a901585fec15b03377a7a46f2fdf2d39bafaf5822cd4ecb32fd2efc6"
+          },
+          {
+            "path": "server-data/成长活动保留/profiles.json",
+            "bytes": 9515,
+            "sha256": "735a73a22aaf2cc147243106ebf34ec383bde40398f7a58ecfdbf8ed09c31f41"
+          },
+          {
+            "path": "server-data/成长活动保留/speed.bin",
+            "bytes": 1048576,
+            "sha256": "e609995d319c4d393bc2e07dc4b2f3553faf2b36951056631f1dee874c84db11"
+          },
+          {
+            "path": "Start-Local-Launcher.ps1",
+            "bytes": 600,
+            "sha256": "32864a9d2241f9c63ad9737e0f2cbede3599cd98c3120a9a8f21e5509b80e665"
+          },
+          {
+            "path": "Start-Local-Server.ps1",
+            "bytes": 1099,
+            "sha256": "7f1cd83b7ac7e22fc6593d26b06bbd1bd28078631585e560d7a615a6411c3324"
+          },
+          {
+            "path": "tools/backup-v4/pg_backup.py",
+            "bytes": 9415,
+            "sha256": "a20591ad54bf3a4f644f51e8984621a92465e4d7de7207580215a2aa996a5375"
+          },
+          {
+            "path": "tools/backup-v4/README.md",
+            "bytes": 5473,
+            "sha256": "f984e9b7811b84d842fa4f374552824e01793882b2154d4b0b85e0a6bd6a624e"
+          },
+          {
+            "path": "tools/backup-v4/RESTORE-PREFLIGHT.md",
+            "bytes": 8038,
+            "sha256": "7b4a7578f066950b5131e4c068d912cb64a51a9fe694c3c2d449ab156d227a0e"
+          },
+          {
+            "path": "tools/backup-v4/restore_preflight.py",
+            "bytes": 24302,
+            "sha256": "8c9b7e7d8ffe2a815e0c236bbf78a9c3adb3a85d8932f484c970f284edd2e85d"
+          },
+          {
+            "path": "tools/backup-v4/verify_restore_preflight.py",
+            "bytes": 20816,
+            "sha256": "66bf0d340bfa8d1b006e0f6a22d9993f1d32b3b395e7566dccf1e6068513050f"
+          }
+        ]
+      },
+      "launcherZip": "artifacts/ElfPoem-100-Launcher-V4-preview-8d2fb6c.zip",
+      "zipSha256": "bb027fd463b1e1f2aed5b4eab01f6c08bb8a185e8eabfd603ef0fe546ee8f87c",
+      "zipBytes": 151905,
+      "verifyResultSha256": "acf774bde18252823f8128829aaf4d050ee1a6848d555f858739bd35c5ed0069",
+      "archiveChecks": {
+        "archiveSha256": "bb027fd463b1e1f2aed5b4eab01f6c08bb8a185e8eabfd603ef0fe546ee8f87c",
+        "archiveBytes": 151905,
+        "crcPass": true,
+        "files": 6,
+        "dllSha256": "d8a679022c537e10f66be2152b246785f7241eabf840fc13cf958fee7099fb81",
+        "matchedFullQaFingerprint": true,
+        "checks": [
+          {
+            "mode": "--check",
+            "exitCode": 0,
+            "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "mode": "--check-v4",
+            "exitCode": 0,
+            "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "mode": "--check-launch-errors",
+            "exitCode": 0,
+            "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "mode": "--check-password-change",
+            "exitCode": 0,
+            "logSha256": "9bd47a71858a50e3f1b0e2d630af85274ee3b9ed9462458c355222a9cc43c53c"
+          },
+          {
+            "mode": "--check-integrity-manifest",
+            "exitCode": 0,
+            "logSha256": "b8c2e82a00c2db730ac0ce1527d7d761c2f45c1cb8b670db08ea0e337f4b1fca"
+          }
+        ],
+        "profileUnchanged": true,
+        "realClientStarted": false,
+        "realGuiVerified": false
+      },
+      "publishLogSha256": "647c7d0c0637e02c3cb77992885471903778d8db17b8653e6a0f195a45a3c6ab"
+    },
+    "ubuntu": {
+      "sourceCommit": "8d2fb6c3051b2a2af3aa35309665b6eae863a04e",
+      "archive": "artifacts/ElfPoem-100-Ubuntu24-x64-candidate-8d2fb6c-linux-x64.tar.gz",
+      "bytes": 13961012,
+      "sha256": "a37097a5584be3b9cb84e5ae116f5f93cf292b2711257fea86a3c201a7a49974",
+      "files": 34,
+      "validation": {
+        "offlinePublish": "PASS",
+        "staticArtifactValidation": "PASS",
+        "ubuntuExecution": "BLOCKED",
+        "unixUidAndSocketRuntime": "BLOCKED",
+        "ubuntuPgRestore": "BLOCKED",
+        "realClient": "BLOCKED",
+        "publicNetworkEnabled": false,
+        "backupPreflight": "receipt-aware-v4-static-tooling"
+      },
+      "publish": {
+        "mode": "linux-x64",
+        "sdk": "10.0.405",
+        "exitCodes": {
+          "game": 0,
+          "gm": 0
+        },
+        "logs": [
+          {
+            "file": "game-linux-x64-publish.log",
+            "sha256": "504b4896abcf05aa3eb62b3a0afeb393aa6cc9864614bdd7f6a68e9dcfb3616b",
+            "bytes": 257149
+          },
+          {
+            "file": "gm-linux-x64-publish.log",
+            "sha256": "f58202a8a4a8a8adab6182ea0215cac061dcadb0c506d553a4b231591364a84c",
+            "bytes": 2393
+          }
+        ],
+        "linuxSQLiteElf64X86_64": true,
+        "runtimeTarget": ".NETCoreApp,Version=v10.0/linux-x64",
+        "framework": "Microsoft.NETCore.App 10.0",
+        "frameworkDependent": true,
+        "apphost": false
+      },
+      "publishLogSha256": "c06e10b5ccb265a9eb015824c3c76621c28fe961f98fb653f71629974cd87462",
+      "actualUbuntuRuntimeVerified": false
+    }
+  },
+  "cleanup": {
+    "ownQaProcesses": 0,
+    "ownTemporaryCredentialPidFiles": 0,
+    "fixedReleaseMarker": {
+      "phase": "fixed-phase-complete",
+      "fixedScenes": {
+        "launcher.password_change_live": "PASS",
+        "server.http_gm_persistence": "PASS",
+        "gm.credentials_web": "PASS"
+      },
+      "ports": [
+        5051,
+        5052,
+        7001,
+        10019,
+        10068,
+        20000,
+        20001,
+        20002,
+        20003,
+        20004,
+        20005,
+        20006,
+        20007,
+        20008,
+        20009,
+        20010,
+        20011,
+        20012,
+        20013,
+        20014,
+        20015,
+        20016,
+        20017,
+        20018,
+        20019,
+        20020,
+        20021,
+        20022,
+        20023,
+        20024,
+        20025,
+        20181
+      ],
+      "remainingExactOrWildcardListeners": [],
+      "noFurtherFixedScenes": true
+    },
+    "noFurtherFixedUse": true,
+    "realClientTouchedByAutomation": false,
+    "existing127_0_0_2ServiceNotStopped": true
+  },
+  "evidenceBase": ".git/verify/qa-automation100-final-20261224T210246-75e05252",
+  "ubuntuEvidenceBase": ".git/verify/ubuntu-publish-8d2fb6c-0e47f5bfb"
+}

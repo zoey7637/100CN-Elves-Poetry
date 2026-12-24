@@ -4,172 +4,77 @@ using System.Linq;
 
 namespace FreshRoot;
 
-// Channel-switch session handoff ticket store. One-time, 30s TTL, keyed by
-// MAC only (IP is checked, not a key). Derived from first principles: the
-// pending login is consumed once, MAC cannot distinguish two accounts on the
-// same machine, and op585 sends MAC only -- so a switch-time-bound, one-time,
-// account-carrying credential is the only way to tell the two accounts apart.
-// This is NOT a copy of Codex's patch: the ticket is a session handoff
-// (S100 Retire() model), keyed by MAC only, with a full retire in op3, and
-// built on the real display layer.
-// Multi-account: several tickets may share one MAC. TryTake serves them FIFO
-// (first IP-matching ticket wins), so two accounts on the same machine can
-// switch channels at once. This assumes clients reconnect in the same order
-// they switched; a reordered reconnect would swap the two accounts' tickets
-// (visible at once: the roster would show the other account's characters).
+// Legacy MAC/IP remains a one-use lookup; the durable credential revision is
+// carried with each reservation and revalidated by GameServer at redemption.
 public sealed class ChannelHandoff
 {
-	private readonly object _gate = new object();
-
-	private readonly Dictionary<string, List<(string Account, string RemoteIp, DateTimeOffset Expires)>> _tickets = new Dictionary<string, List<(string, string, DateTimeOffset)>>(StringComparer.Ordinal);
-
-	private readonly FileLog? _log;
-
-	public ChannelHandoff(FileLog? log = null)
-	{
-		_log = log;
-	}
-
-	public void Grant(string account, string mac, string remoteIp)
-	{
-		lock (_gate)
-		{
-			mac = AuthPending.NormalizeMac(mac);
-			if (mac.Length == 0 || string.IsNullOrEmpty(account))
-			{
-				return;
-			}
-			DateTimeOffset now = DateTimeOffset.UtcNow;
-			Prune(now);
-			if (!_tickets.TryGetValue(mac, out List<(string, string, DateTimeOffset)> value))
-			{
-				value = (_tickets[mac] = new List<(string, string, DateTimeOffset)>());
-			}
-			value.RemoveAll(((string Account, string RemoteIp, DateTimeOffset Expires) p) => p.Account == account);
-			value.Add((account, IpOf(remoteIp), now.AddSeconds(30.0)));
-		}
-	}
-
-	public bool TryTake(string mac, string remoteIp, out string account)
-	{
-		lock (_gate)
-		{
-			account = "";
-			mac = AuthPending.NormalizeMac(mac);
-			if (mac.Length == 0)
-			{
-				return false;
-			}
-			if (!_tickets.TryGetValue(mac, out List<(string, string, DateTimeOffset)> value))
-			{
-				return false;
-			}
-			DateTimeOffset now = DateTimeOffset.UtcNow;
-			value.RemoveAll(((string Account, string RemoteIp, DateTimeOffset Expires) p) => p.Expires <= now);
-			if (value.Count == 0)
-			{
-				_tickets.Remove(mac);
-				return false;
-			}
-			// Multi-account: several tickets may share one MAC (same machine,
-			// two accounts switching channels at once). Take the FIRST ticket
-			// whose recorded IP matches this connection (FIFO: clients normally
-			// reconnect in the same order they switched). Do NOT fail closed
-			// on count>=2; that blocks simultaneous switches.
-			string takeIp = IpOf(remoteIp);
-			for (int i = 0; i < value.Count; i++)
-			{
-				(string Account, string RemoteIp, DateTimeOffset Expires) ticket = value[i];
-				// Remote IP is a check, not a key: it must match the grant-time IP
-				// when one was recorded, to stop cross-machine reuse. The port is
-				// ephemeral and differs per connection, so only the IP is compared.
-				string grantIp = ticket.RemoteIp;
-				if (!string.IsNullOrEmpty(grantIp) && !string.IsNullOrEmpty(takeIp) && !string.Equals(grantIp, takeIp, StringComparison.Ordinal))
-				{
-					continue;
-				}
-				value.RemoveAt(i);
-				if (value.Count == 0)
-				{
-					_tickets.Remove(mac);
-				}
-				account = ticket.Account;
-				if (value.Count > 0)
-				{
-					_log?.Write($"DIAG channel-handoff multi-ticket mac={mac} took={account} remaining={value.Count}");
-				}
-				return true;
-			}
-			_log?.Write($"DIAG channel-handoff ip-mismatch-all mac={mac} count={value.Count} refused");
-			return false;
-		}
-	}
-
-	public bool TryTakeByRemoteIp(string remoteIp, out string account, out string mac)
-	{
-		lock (_gate)
-		{
-			account = "";
-			mac = "";
-			string ip = IpOf(remoteIp);
-			if (ip.Length == 0)
-			{
-				return false;
-			}
-			DateTimeOffset now = DateTimeOffset.UtcNow;
-			foreach (string key in new List<string>(_tickets.Keys))
-			{
-				List<(string Account, string RemoteIp, DateTimeOffset Expires)> value = _tickets[key];
-				value.RemoveAll(((string Account, string RemoteIp, DateTimeOffset Expires) p) => p.Expires <= now);
-				if (value.Count == 0)
-				{
-					_tickets.Remove(key);
-					continue;
-				}
-				for (int i = 0; i < value.Count; i++)
-				{
-					(string Account, string RemoteIp, DateTimeOffset Expires) ticket = value[i];
-					if (!string.IsNullOrEmpty(ticket.RemoteIp) && !string.Equals(ticket.RemoteIp, ip, StringComparison.Ordinal))
-					{
-						continue;
-					}
-					value.RemoveAt(i);
-					if (value.Count == 0)
-					{
-						_tickets.Remove(key);
-					}
-					account = ticket.Account;
-					mac = key;
-					return true;
-				}
-			}
-			return false;
-		}
-	}
-
-	private void Prune(DateTimeOffset now)
-	{
-		foreach (string item in new List<string>(_tickets.Keys))
-		{
-			_tickets[item].RemoveAll(((string Account, string RemoteIp, DateTimeOffset Expires) p) => p.Expires <= now);
-			if (_tickets[item].Count == 0)
-			{
-				_tickets.Remove(item);
-			}
-		}
-	}
-
-	private static string IpOf(string? remote)
-	{
-		if (string.IsNullOrEmpty(remote))
-		{
-			return "";
-		}
-		int idx = remote.LastIndexOf(':');
-		if (idx > 0)
-		{
-			return remote.Substring(0, idx);
-		}
-		return remote;
-	}
+    private readonly object _gate=new();
+    private sealed record Ticket(string Account,string RemoteIp,DateTimeOffset Expires,long Revision);
+    private readonly Dictionary<string,List<Ticket>> _tickets=new(StringComparer.Ordinal);
+    private readonly FileLog? _log;
+    private readonly TimeProvider _clock;
+    public ChannelHandoff(FileLog? log=null):this(log,TimeProvider.System){}
+    internal ChannelHandoff(FileLog? log,TimeProvider clock){_log=log;_clock=clock;}
+    public void Grant(string account,string mac,string remoteIp)=>GrantRevision(account,mac,remoteIp,0);
+    internal void GrantRevision(string account,string mac,string remoteIp,long revision)
+    {
+        lock(_gate){
+            mac=AuthPending.NormalizeMac(mac);string ip=AuthPending.NormalizeIp(remoteIp);
+            if(mac.Length==0||string.IsNullOrWhiteSpace(account)||ip.Length==0)return;
+            var now=_clock.GetUtcNow();Prune(now);
+            if(!_tickets.TryGetValue(mac,out var queue))_tickets[mac]=queue=new();
+            queue.RemoveAll(p=>p.Account==account);queue.Add(new Ticket(account,ip,now.AddSeconds(30),revision));
+        }
+    }
+    public bool TryTake(string mac,string remoteIp,out string account)=>TryTakeRevision(mac,remoteIp,out account,out _);
+    internal bool TryTakeRevision(string mac,string remoteIp,out string account,out long revision)
+    {
+        account="";revision=0;
+        lock(_gate){
+            mac=AuthPending.NormalizeMac(mac);var ip=AuthPending.NormalizeIp(remoteIp);
+            if(mac.Length==0||ip.Length==0)return false;
+            Prune(_clock.GetUtcNow());
+            if(!_tickets.TryGetValue(mac,out var queue)||queue.Count(p=>p.RemoteIp==ip)!=1)return false;
+            int i=queue.FindIndex(p=>p.RemoteIp==ip);
+            account=queue[i].Account;revision=queue[i].Revision;
+            queue.RemoveAt(i);if(queue.Count==0)_tickets.Remove(mac);return true;
+        }
+    }
+    public bool TryTakeByRemoteIp(string remoteIp,out string account,out string mac)=>
+        TryTakeByRemoteIpRevision(remoteIp,out account,out mac,out _);
+    internal bool TryTakeByRemoteIpRevision(string remoteIp,out string account,out string mac,out long revision)
+    {
+        account=mac="";revision=0;
+        lock(_gate){
+            string ip=AuthPending.NormalizeIp(remoteIp);if(ip.Length==0)return false;
+            Prune(_clock.GetUtcNow());
+            string? key=null;int index=-1;
+            foreach(var entry in _tickets)
+                for(int i=0;i<entry.Value.Count;i++){
+                    if(entry.Value[i].RemoteIp!=ip)continue;
+                    if(key!=null)return false;
+                    key=entry.Key;index=i;
+                }
+            if(key==null)return false;
+            var queue=_tickets[key];var item=queue[index];
+            account=item.Account;mac=key;revision=item.Revision;
+            queue.RemoveAt(index);if(queue.Count==0)_tickets.Remove(key);return true;
+        }
+    }
+    internal void RevokeBefore(string account,long revision)
+    {
+        lock(_gate){
+            foreach(string mac in _tickets.Keys.ToArray()){
+                _tickets[mac].RemoveAll(p=>p.Account==account && p.Revision<revision);
+                if(_tickets[mac].Count==0)_tickets.Remove(mac);
+            }
+        }
+    }
+    private void Prune(DateTimeOffset now)
+    {
+        foreach(string mac in _tickets.Keys.ToArray()){
+            _tickets[mac].RemoveAll(p=>p.Expires<=now);
+            if(_tickets[mac].Count==0)_tickets.Remove(mac);
+        }
+    }
 }

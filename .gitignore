@@ -28,3 +28,5 @@ s100_*.log
 # Local activity-switch backups
 成长活动保留/backups/
 /tmp
+
+/artifacts/

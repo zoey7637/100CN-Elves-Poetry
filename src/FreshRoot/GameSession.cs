@@ -67,6 +67,12 @@ public sealed class GameSession
 
 	public int Peer;
 
+    // New revision for each selected-character registration.
+    internal Guid ModerationRevision;
+    internal long CredentialRevision;
+    internal GameConnectionLease ConnectionLease;
+    internal volatile bool ModerationClosing;
+
 	public int GamePort;
     public bool RaidWaiting;
     public AntonRaid? ViewedRaid;

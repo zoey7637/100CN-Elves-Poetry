@@ -598,7 +598,7 @@ public sealed partial class GameServer
         await PublishDuelAsync(room.Members, 45, new[] { chosenMap, room.Mode });
         await PublishDuelAsync(_duelLobby, 42, DuelRoomState(room));
         _log.Write($"DIAG duel-match-start room={room.Id} mode={room.Mode} combatants={combatants.Length} map={chosenMap} selection={room.Map}");
-        _ = CheckDuelRoundAsync(room, room.RoundVersion, room.Round, TimeSpan.FromMinutes(5));
+        _backgroundWorkers.Track(CheckDuelRoundAsync(room, room.RoundVersion, room.Round, TimeSpan.FromMinutes(5)));
     }
 
     private static bool TryResolveDuelKiller(DuelRoom room, DuelSeat victim, byte[] body, out DuelSeat? killer)
@@ -644,7 +644,7 @@ public sealed partial class GameServer
         room.Round = DuelRound.Ranking;
         foreach (var member in room.Occupied) member.Acknowledged = false;
         await PublishDuelAsync(room.Members, 49, Array.Empty<byte>());
-        _ = CheckDuelRoundAsync(room, room.RoundVersion, room.Round, TimeSpan.FromSeconds(5));
+        _backgroundWorkers.Track(CheckDuelRoundAsync(room, room.RoundVersion, room.Round, TimeSpan.FromSeconds(5)));
     }
 
     private async Task AdvanceDuelSettlementAsync(DuelRoom room)
@@ -656,7 +656,7 @@ public sealed partial class GameServer
             var result = DuelResult(room);
             _log.Write($"DIAG duel-result-packet room={room.Id} winner={room.Winner?.UserId.ToString() ?? "draw"} winnerSeat={room.Winner?.Index.ToString() ?? "none"} killsDeaths={string.Join(",", room.Occupied.Select(seat => $"{seat.UserId}:{seat.Kills}/{seat.Deaths}"))} body={Convert.ToHexString(result)}");
             await PublishDuelAsync(room.Members, 47, result);
-            _ = CheckDuelRoundAsync(room, room.RoundVersion, room.Round, TimeSpan.FromSeconds(10));
+            _backgroundWorkers.Track(CheckDuelRoundAsync(room, room.RoundVersion, room.Round, TimeSpan.FromSeconds(10)));
             _log.Write($"DIAG duel-match-result room={room.Id} winner={room.Winner?.UserId}");
         }
         else await ResetDuelRoundAsync(room);

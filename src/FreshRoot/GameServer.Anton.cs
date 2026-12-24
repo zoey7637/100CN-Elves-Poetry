@@ -103,9 +103,9 @@ public sealed partial class GameServer
                 var numbers = raid.SquadNumbers;
                 uint next;
                 lock (numbers) next = numbers.FirstOrDefault(kv => kv.Value == number).Key;
-                if (next != 0 && _parties.Members(next).Count >= 4) throw new InvalidOperationException("raid squad full");
-                if (old != 0) _parties.Leave(old,target.Account);
-                target.PartyId = number == 0 ? 0 : _parties.Join(next,target.Account,(uint)target.Selected.Id).PartyId;
+                if(!_parties.TryMoveSeat(old,next,number!=0,target.Account,(uint)target.Selected.Id,out uint joined))
+                    throw new InvalidOperationException("raid squad capacity or exact role");
+                target.PartyId=joined;
                 lock (numbers)
                 {
                     if (old != 0 && _parties.Members(old).Count == 0) numbers.Remove(old);

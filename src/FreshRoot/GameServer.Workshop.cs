@@ -7,11 +7,12 @@ using System.Threading.Tasks;
 namespace FreshRoot;
 public sealed partial class GameServer
 {
-    internal async Task<object> WorkshopAsync(string operation,int characterId,JsonElement payload,string account=null)
+    internal async Task<object> WorkshopAsync(string operation,int characterId,JsonElement payload,string account=null,long? credentialRevision=null)
     {
         await _testCommandGate.WaitAsync();
         try
         {
+            if(account!=null)RequireCredential(account,credentialRevision??0);
             var db=_store.PostgresUp;
             var row=_store.FindCharacter(characterId);
             if(db!=_store.PostgresUp)throw new InvalidDataException("角色存储发生变化");

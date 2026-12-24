@@ -1,9 +1,13 @@
 using System;
 using System.Buffers.Binary;
+using DashboardV4;
+using AuditV4;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using Microsoft.Data.Sqlite;
+using Elf.GmWeb.BackupStatus;
+using Elf.GmWeb.Planning;
 using PvfLib;
 using System.IO;
 using System.IO.Pipes;
@@ -48,23 +52,40 @@ DateTime cachedStringsTime = DateTime.MinValue;
 bool stringDumping = false;
 
 
-var listener = new HttpListener();
-// 密码验证要给局域网/云上的登录器用，所以除了 localhost 也监听所有网卡。
-// http://+:5051/ 需要管理员权限（URL 保留）；没权限就退回只听 localhost，
-// 那样只有本机能验密码，局域网朋友验不了。
-listener.Prefixes.Add("http://+:5051/");
-try { listener.Start(); }
-catch (HttpListenerException)
-{
-    // Start() 失败后原 listener 已被释放，不能复用，必须新建一个
-    // （否则 Prefixes.Add 会抛 ObjectDisposedException）。
-    listener = new HttpListener();
-    listener.Prefixes.Add("http://localhost:5051/");
-    listener.Start();
-    Console.WriteLine("注意：没拿到管理员权限，GM 只听 localhost:5051，局域网登录器验不了密码。请以管理员身份运行本程序。");
+var tokenPath=Environment.GetEnvironmentVariable("ELF_GM_TOKEN_FILE")??Path.Combine(AppContext.BaseDirectory,"admin.token");
+if(!File.Exists(tokenPath))throw new InvalidOperationException("Missing admin.token. Supply ELF_GM_TOKEN_FILE with a random 32-byte hex token.");
+byte[] gmKey=Convert.FromHexString(File.ReadAllText(tokenPath).Trim());
+if(gmKey.Length!=32)throw new InvalidDataException("Expected a 64-digit hex administrator token");
+// Operator access is opt-in. Never derive a lower-privilege credential from the administrator token.
+byte[]? operatorKey=null;
+var operatorPath=Environment.GetEnvironmentVariable("ELF_GM_OPERATOR_TOKEN_FILE");
+if(!string.IsNullOrWhiteSpace(operatorPath)){
+    operatorKey=Convert.FromHexString(File.ReadAllText(operatorPath).Trim());
+    if(operatorKey.Length!=32 || CryptographicOperations.FixedTimeEquals(operatorKey,gmKey))
+        throw new InvalidDataException("Operator credential must be a distinct random 32-byte secret.");
 }
-Console.WriteLine("GM 网页控制台已启动：打开浏览器访问 http://localhost:5051/");
-Console.WriteLine("关掉这个窗口就停了。第一次用先在网页的“数据源”里填 store.json 路径。");
+string gmPortText=Environment.GetEnvironmentVariable("ELF_GM_PORT")??"5051";
+if(!int.TryParse(gmPortText,out int gmPort) || gmPort<1 || gmPort>65535)throw new InvalidDataException("Invalid ELF_GM_PORT");
+string gmHost=$"127.0.0.1:{gmPort}";
+var requestRole=new AsyncLocal<string?>();
+var requestRoute=new AsyncLocal<string?>();
+var auditLock=new object();
+string? fixedStore=Environment.GetEnvironmentVariable("ELF_STORE_PATH");
+// Immutable administrator configuration, never supplied by an HTTP request or UI.
+string? backupRoot=Environment.GetEnvironmentVariable("ELF_GM_BACKUP_ROOT");
+var backupScanGate=new SemaphoreSlim(1,1);
+var batchPreviewGate=new SemaphoreSlim(1,1);
+var dashboardGate=new SemaphoreSlim(1,1);
+var auditPageGate=new SemaphoreSlim(1,1);
+var auditPageBook=new PageBook(TimeProvider.System);
+var listener=new HttpListener();
+listener.Prefixes.Add($"http://{gmHost}/");
+listener.Start();
+Console.WriteLine($"GM v4 · http://{gmHost}/ · local only");
+void Audit(string action,int code)
+{
+    lock(auditLock)Console.WriteLine(JsonSerializer.Serialize(new {at=DateTimeOffset.UtcNow,role=requestRole.Value??"anonymous",action,code}));
+}
 
 while (true)
 {
@@ -86,6 +107,188 @@ async Task HandleAsync(HttpListenerContext ctx)
     try
     {
         string path = ctx.Request.Url?.AbsolutePath ?? "/";
+        ctx.Response.Headers["Cache-Control"]="no-store";
+        ctx.Response.Headers["X-Frame-Options"]="DENY";
+        ctx.Response.Headers["X-Content-Type-Options"]="nosniff";
+        ctx.Response.Headers["Content-Security-Policy"]="default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+        var req=ctx.Request;
+        requestRole.Value="anonymous";
+        // Audit known route categories only: never record keys, request bodies, query strings, or arbitrary URLs.
+        requestRoute.Value=path switch{"/api/unlock"=>"unlock","/api/v4/dashboard"=>"dashboard","/api/call"=>"call",
+            "/api/config"=>"config","/api/browse"=>"browse","/api/web-config"=>"web-config",
+            "/api/v4/backup-status"=>"backup-status","/api/v4/batch-preview"=>"batch-preview",
+            "/api/v4/batch-catalog"=>"batch-catalog","/api/v4/audit-page"=>"audit-page",
+            "/" or "/index.html"=>"index",_=>"other"};
+        string? origin=req.Headers["Origin"];
+        if(req.RemoteEndPoint==null || !IPAddress.IsLoopback(req.RemoteEndPoint.Address) ||
+            req.Headers["Host"]!=gmHost || (origin!=null && origin!=$"http://{gmHost}"))
+        {await WriteJsonAsync(ctx,403,"{}");return;}
+        if(path!="/" && path!="/index.html"){
+            string k=req.Headers["X-GM-Key"]??"";
+            var supplied=k.Length==64 && k.All(Uri.IsHexDigit)?Convert.FromHexString(k):Array.Empty<byte>();
+            bool isAdmin=CryptographicOperations.FixedTimeEquals(gmKey,supplied);
+            bool isOperator=operatorKey!=null && CryptographicOperations.FixedTimeEquals(operatorKey,supplied);
+            if(!isAdmin && !isOperator)
+            {Audit("denied",401);await WriteJsonAsync(ctx,401,"{\"success\":false,\"error\":\"请先解锁控制台\"}");return;}
+            requestRole.Value=isAdmin?"superadmin":"operator";
+            if(!isAdmin && !(req.HttpMethod=="GET" && (path=="/api/unlock" || path=="/api/v4/dashboard"))){
+                await WriteJsonAsync(ctx,403,"{\"success\":false,\"error\":\"普通 GM 仅可查看在线监控，当前操作需要超级管理员。\"}");return;
+            }
+            if(req.HttpMethod=="POST" && (req.ContentLength64>131072 || req.ContentLength64<0))
+            {await WriteJsonAsync(ctx,413,"{}");return;}
+            if(path=="/api/unlock"){await WriteJsonAsync(ctx,200,JsonSerializer.Serialize(new{success=true,role=requestRole.Value}));return;}
+            if(path=="/api/v4/batch-catalog"){
+                if(req.HttpMethod!="GET"){await WriteJsonAsync(ctx,405,"{}");return;}
+                if(!string.IsNullOrEmpty(req.Url?.Query)||req.HasEntityBody){await WriteJsonAsync(ctx,400,"{}");return;}
+                if(!await batchPreviewGate.WaitAsync(0)){await WriteJsonAsync(ctx,429,"{}");return;}
+                try{
+                    var catalog=await ReadBatchCatalogAsync(ReadDbPath());
+                    if(catalog==null){
+                        await WriteJsonAsync(ctx,503,JsonSerializer.Serialize(new{success=false,data=new{
+                            available=false,state="BLOCKED",previewOnly=true,sent=false,sendAvailable=false,
+                            delivery=BatchGrantPreview.Delivery,itemIds=Array.Empty<int>(),
+                            reasonCode="catalog-unavailable",blockers=new[]{BatchGrantPreview.Message("catalog-unavailable")}
+                        }}));
+                        return;
+                    }
+                    await WriteJsonAsync(ctx,200,JsonSerializer.Serialize(new{success=true,data=new{
+                        available=true,state="CATALOG_VERIFIED",previewOnly=true,sent=false,sendAvailable=false,
+                        delivery=BatchGrantPreview.Delivery,itemIds=catalog.ItemIds,maxRecipients=catalog.MaxRecipients,
+                        maxCountPerRecipient=catalog.MaxCountPerRecipient,maxTotalCount=catalog.MaxTotalCount,
+                        stackLimit=catalog.StackLimit,observedAt=DateTimeOffset.UtcNow
+                    }}));
+                }catch{await WriteJsonAsync(ctx,503,JsonSerializer.Serialize(new{success=false,data=new{
+                    available=false,state="BLOCKED",previewOnly=true,sent=false,sendAvailable=false,
+                    delivery=BatchGrantPreview.Delivery,itemIds=Array.Empty<int>(),
+                    reasonCode="catalog-unavailable",blockers=new[]{BatchGrantPreview.Message("catalog-unavailable")}
+                }}));}finally{batchPreviewGate.Release();}
+                return;
+            }
+            if(path=="/api/v4/batch-preview"){
+                // Read-only POST: exact bounded plan; no caller-selected IPC operation,
+                // fingerprint, target path, mode switch or grant authority.
+                if(req.HttpMethod!="POST"){await WriteJsonAsync(ctx,405,"{}");return;}
+                if(!string.IsNullOrEmpty(req.Url?.Query)){await WriteJsonAsync(ctx,400,"{}");return;}
+                if(req.ContentLength64<=0||req.ContentLength64>16384){await WriteJsonAsync(ctx,413,"{}");return;}
+                if(!await batchPreviewGate.WaitAsync(0)){await WriteJsonAsync(ctx,429,"{}");return;}
+                try{
+                    string body=await ReadBodyAsync(ctx);
+                    if(!BatchGrantPreview.TryPlan(body,out var plan)||plan==null){
+                        await WriteJsonAsync(ctx,400,"{\"success\":false,\"error\":\"预检参数无效：需确切角色与账号、请求ID、单一物品、有限数量及1–120字符理由。\"}");
+                        return;
+                    }
+                    string store=ReadDbPath();
+                    var catalog=await ReadBatchCatalogAsync(store);
+                    if(catalog==null){await WriteBatchBlockedAsync(ctx,plan,false,false,"catalog-unavailable",503);return;}
+                    if(!catalog.ItemIds.Contains(plan.ItemId)){
+                        await WriteBatchBlockedAsync(ctx,plan,true,false,"item-not-whitelisted",409);return;
+                    }
+                    BatchGrantPreview.PreviewResult checkedResult;
+                    try{
+                        var raw=await ReadBatchPreviewAsync(store,plan);
+                        checkedResult=BatchGrantPreview.ReadPreview(plan,catalog,raw);
+                    }catch{checkedResult=new(null,"backend-unavailable");}
+                    if(checkedResult.Observed is not { } observed){
+                        string code=checkedResult.Code;
+                        int http=code is "backend-unavailable" or "invalid-authority-response" or "server-busy"?503:409;
+                        await WriteBatchBlockedAsync(ctx,plan,true,code!="item-not-whitelisted",code,http);
+                        return;
+                    }
+                    bool current=!observed.Historical;
+                    await WriteJsonAsync(ctx,200,JsonSerializer.Serialize(new{success=true,data=new{
+                        state=current?"PREVIEW_VERIFIED":"HISTORICAL_RECEIPT",previewOnly=true,
+                        sent=false,sendAvailable=false,delivery=BatchGrantPreview.Delivery,authority=BatchGrantPreview.Authority,
+                        requestId=plan.RequestId.ToString("D"),fingerprint=plan.Fingerprint,fingerprintVersion=BatchGrantPlan.FingerprintVersion,
+                        itemId=plan.ItemId,countPerRecipient=plan.CountPerRecipient,totalCount=plan.TotalCount,reason=plan.Reason,
+                        itemVerified=true,catalogAvailable=true,receiveEligibilityVerified=current,
+                        recipientOwnershipVerified=current,accountEligibilityVerified=current,offlineVerified=current,
+                        capacityVerified=current,historicalCommitted=observed.Historical,createdUtc=observed.CreatedUtc,
+                        observedAt=DateTimeOffset.UtcNow,
+                        recipients=observed.Recipients.Select(r=>new{characterId=r.CharacterId,accountId=r.AccountId,
+                            itemId=r.ItemId,count=r.Count,slot=r.Slot,before=r.Before,after=r.After}),
+                        blockers=new[]{current?"仅为本次读取观察到的资格及库存预测，非锁定、非投递。Web 发送尚未开放。":
+                            "这是此前同一请求的持久历史凭证，不代表当前资格、库存或本次投递。Web 发送尚未开放。"}
+                    }}));
+                }catch{await WriteJsonAsync(ctx,503,"{\"success\":false,\"error\":\"无法完成只读预检；没有发送任何物品。\"}");}
+                finally{batchPreviewGate.Release();}
+                return;
+            }
+            if(path=="/api/v4/backup-status"){
+                // The superadmin gate above has already rejected anonymous/operator requests.
+                if(req.HttpMethod!="GET"){await WriteJsonAsync(ctx,405,"{}");return;}
+                if(!string.IsNullOrEmpty(req.Url?.Query)){await WriteJsonAsync(ctx,400,"{}");return;}
+                if(!await backupScanGate.WaitAsync(0)){await WriteJsonAsync(ctx,429,"{}");return;}
+                try{
+                    var snapshot=await Task.Run(()=>BackupManifestStatus.Scan(backupRoot));
+                    await WriteJsonAsync(ctx,200,JsonSerializer.Serialize(new{success=true,data=new{
+                        configured=snapshot.Configured,available=snapshot.Available,truncated=snapshot.Truncated,
+                        inspected=snapshot.Inspected,invalidOrIncomplete=snapshot.InvalidOrIncomplete,ignored=snapshot.Ignored,
+                        verificationLevel="manifest-and-length-only",archiveShaVerified=false,restoreVerified=false,
+                        records=snapshot.Records.Select(r=>new{utc=r.Utc,declaredBytes=r.DeclaredBytes,archiveBytes=r.ArchiveBytes,state=r.State})
+                    }}));
+                }catch{await WriteJsonAsync(ctx,503,"{}");}finally{backupScanGate.Release();}
+                return;
+            }
+// Private GmWeb route replacement candidate (inside existing auth gate).
+            if(path=="/api/v4/dashboard"){
+                if(req.HttpMethod!="GET"){await WriteJsonAsync(ctx,405,"{}");return;}
+                if(!string.IsNullOrEmpty(req.Url?.Query)||req.HasEntityBody){await WriteJsonAsync(ctx,400,"{}");return;}
+                if(!await dashboardGate.WaitAsync(0)){await WriteJsonAsync(ctx,429,"{\"success\":false,\"state\":\"BUSY\"}");return;}
+                try{
+                    var store=ReadDbPath();bool includeAdmin=requestRole.Value=="superadmin";
+                    if(string.IsNullOrWhiteSpace(store))throw new InvalidDataException();
+                    // Only the verified server-side role chooses detailed aggregate ledger read.
+                    string payload=JsonSerializer.Serialize(new{includeAdmin});
+                    var raw=await ExchangeManagementAsync(store,"dashboard-aggregate",payload,32768);
+                    var snapshot=DashboardContract.Parse(raw,includeAdmin)??throw new InvalidDataException();
+                    string state=DashboardContract.Overall(snapshot),consistency=DashboardContract.Consistency(snapshot);
+                    await WriteJsonAsync(ctx,state==DashboardContract.Unavailable?503:200,
+                      JsonSerializer.Serialize(new{success=state!=DashboardContract.Unavailable,role=requestRole.Value,state,consistency,data=snapshot},new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+                }catch{
+                    // Never propagate raw pipe exceptions or invented counts.
+                    await WriteJsonAsync(ctx,503,"{\"success\":false,\"state\":\"UNAVAILABLE\",\"error\":\"统计暂不可用，请稍后重新观察。\",\"data\":null}");
+                }finally{dashboardGate.Release();}
+                return;
+            }
+
+            if(path=="/api/v4/audit-page"){
+                // Verified superadmin role only; no source path or operation selector.
+                if(requestRole.Value!="superadmin"){await WriteJsonAsync(ctx,403,"{}");return;}
+                if(req.HttpMethod!="POST"){await WriteJsonAsync(ctx,405,"{}");return;}
+                if(!string.IsNullOrEmpty(req.Url?.Query)||req.ContentLength64<=0||req.ContentLength64>1024){await WriteJsonAsync(ctx,400,"{}");return;}
+                if(!await auditPageGate.WaitAsync(TimeSpan.FromMilliseconds(150))){await WriteJsonAsync(ctx,429,"{\"success\":false,\"state\":\"BUSY\"}");return;}
+                try{
+                    var bytes=new byte[(int)req.ContentLength64];
+                    using(var budget=new CancellationTokenSource(TimeSpan.FromSeconds(3)))
+                        await req.InputStream.ReadExactlyAsync(bytes,budget.Token);
+                    var parsed=AuditContract.ParseRequest(new UTF8Encoding(false,true).GetString(bytes));
+                    if(parsed==null){await WriteJsonAsync(ctx,400,"{}");return;}
+                    var store=ReadDbPath();if(string.IsNullOrWhiteSpace(store))throw new InvalidDataException();
+                    string binding=Convert.ToHexString(HMACSHA256.HashData(gmKey,Encoding.UTF8.GetBytes("gm-redacted-audit-v1:"+PipeName(store))));
+                    AuditPage? page;
+                    if(parsed.Source is string source){
+                        AuditSample? sample=null;
+                        try{sample=AuditContract.ParseOwner(await ExchangeManagementAsync(store,"audit-redacted-sample",JsonSerializer.Serialize(new{source}),65536),source);}
+                        catch{}
+                        if(sample==null){await WriteJsonAsync(ctx,503,JsonSerializer.Serialize(new{success=false,data=AuditContract.Missing(source,"source-unavailable")},new JsonSerializerOptions(JsonSerializerDefaults.Web)));return;}
+                        page=auditPageBook.Start(true,binding,sample);
+                        if(page==null){await WriteJsonAsync(ctx,429,"{\"success\":false,\"state\":\"BUSY\"}");return;}
+                    }else{
+                        page=auditPageBook.Continue(true,binding,parsed.Cursor!);
+                        if(page==null){await WriteJsonAsync(ctx,409,"{\"success\":false,\"state\":\"CURSOR_UNAVAILABLE\"}");return;}
+                    }
+                    await WriteJsonAsync(ctx,page.State==AuditContract.Available?200:503,JsonSerializer.Serialize(new{success=page.State==AuditContract.Available,data=page},new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+                }catch(DecoderFallbackException){await WriteJsonAsync(ctx,400,"{}");}
+                catch{await WriteJsonAsync(ctx,503,"{\"success\":false,\"state\":\"UNAVAILABLE\",\"data\":null}");}
+                finally{auditPageGate.Release();}
+                return;
+            }
+
+            if(path.StartsWith("/api/dungeon-limit",StringComparison.Ordinal)||path.StartsWith("/api/auth/",StringComparison.Ordinal)){
+                await WriteJsonAsync(ctx,410,"{\"success\":false,\"error\":\"旧版 SQLite 功能已停用\"}");return;}
+            if(path=="/api/config" && req.HttpMethod=="POST" && !string.IsNullOrEmpty(fixedStore)){
+                await WriteJsonAsync(ctx,403,"{\"success\":false,\"error\":\"部署配置已锁定数据源\"}");return;}
+        }
         if (ctx.Request.HttpMethod == "GET" && (path == "/" || path == "/index.html"))
         {
             string htmlPath = Path.Combine(AppContext.BaseDirectory, IndexFile);
@@ -140,12 +343,72 @@ async Task HandleAsync(HttpListenerContext ctx)
             try
             {
                 using var doc = JsonDocument.Parse(body);
-                operation = doc.RootElement.GetProperty("operation").GetString() ?? "";
-                if (doc.RootElement.TryGetProperty("payload", out var p)) payloadJson = p.GetRawText();
+                var root=doc.RootElement;
+                if(root.ValueKind!=JsonValueKind.Object)throw new InvalidDataException();
+                var names=root.EnumerateObject().Select(x=>x.Name).ToArray();
+                // Avoid alternative property spellings or duplicate JSON operation selectors.
+                if(names.Count(x=>x=="operation")!=1 || names.Count(x=>x=="payload")>1 ||
+                    names.Any(x=>x!="operation"&&x!="payload"))throw new InvalidDataException();
+                operation = root.GetProperty("operation").GetString() ?? "";
+                if (root.TryGetProperty("payload", out var p)) payloadJson = p.GetRawText();
             }
             catch
             {
                 await WriteJsonAsync(ctx, 400, "{\"success\":false,\"error\":\"请求格式不对。\"}");
+                return;
+            }
+            // The local owner IPC may gain batch-item-* before the Web confirmation
+            // workflow is approved. No generic forwarding of any batch namespace,
+            // including alias-like spellings; do not normalize other operations for dispatch.
+            if(ReservedReadonlyOperation(operation)){await WriteJsonAsync(ctx,403,"{}");return;}
+            if(ReservedBatchOperation(operation))
+            {
+                Audit("batch-operation-denied",403);
+                await WriteJsonAsync(ctx,403,"{\"success\":false,\"error\":\"批量发放仅开放只读预检；通用管理接口禁止批量操作。\"}");
+                return;
+            }
+            if(operation.Length is <1 or >64 || !operation.All(x=>char.IsAsciiLetterOrDigit(x)||x=='-'))
+            {
+                await WriteJsonAsync(ctx,400,"{\"success\":false,\"error\":\"无效的管理操作。\"}");
+                return;
+            }
+            // Account moderation is a separate persistent revision contract (not the session GUID).
+            // The generic dispatcher remains behind the superadmin-only authorization above.
+            if (operation is "moderation-account" or "moderation-ban" or "moderation-unban")
+            {
+                if(!TryReadAccountModerationRequest(operation,payloadJson,out var target))
+                {
+                    Audit("account-moderation-invalid",400);
+                    await WriteJsonAsync(ctx,400,"{\"success\":false,\"error\":\"账号处置参数无效：请重新查询准确账号及当前修订号。\"}");
+                    return;
+                }
+                string store=ReadDbPath();
+                if(string.IsNullOrWhiteSpace(store))
+                {
+                    await WriteJsonAsync(ctx,503,"{\"success\":false,\"error\":\"未配置服务端数据源。\"}");
+                    return;
+                }
+                var answer=await CallAccountModerationAsync(store,operation,target);
+                await WriteJsonAsync(ctx,answer.Status,answer.Body);
+                return;
+            }
+            // Moderation is restricted to the verified superadmin before parsing/forwarding.
+            if (operation is "moderation-session" or "moderation-kick")
+            {
+                if (!TryReadModerationRequest(operation, payloadJson, out var moderation))
+                {
+                    Audit("moderation-invalid",400);
+                    await WriteJsonAsync(ctx,400,"{\"success\":false,\"error\":\"下线请求参数无效：请刷新当前连接并填写1–120字理由。\"}");
+                    return;
+                }
+                string store = ReadDbPath();
+                if (string.IsNullOrWhiteSpace(store))
+                {
+                    await WriteJsonAsync(ctx,503,"{\"success\":false,\"error\":\"未配置服务端数据源。\"}");
+                    return;
+                }
+                var answer=await CallModerationAsync(store,operation,moderation);
+                await WriteJsonAsync(ctx,answer.Status,answer.Body);
                 return;
             }
             string dbPath = ReadDbPath();
@@ -795,89 +1058,6 @@ async Task HandleAsync(HttpListenerContext ctx)
         // 登录器把账号（Mid）+ 密码发过来，这里验加盐密文。
         // 验过就记一笔 login_sessions（Mid + 来访 IP + 10 分钟有效），游戏服只放行刚验过的。
         // 密码绝不在游戏登录包里走，游戏包（op1554/op1/op8）本来就没有密码字段。
-        if (ctx.Request.HttpMethod == "POST" && path == "/api/auth/login")
-        {
-            string body = await ReadBodyAsync(ctx);
-            string mid = "";
-            string password = "";
-            try
-            {
-                using var doc = JsonDocument.Parse(body);
-                mid = doc.RootElement.GetProperty("mid").GetString() ?? "";
-                password = doc.RootElement.GetProperty("password").GetString() ?? "";
-            }
-            catch
-            {
-                await WriteJsonAsync(ctx, 400, "{\"success\":false,\"error\":\"请求格式不对。\"}");
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(mid) || string.IsNullOrEmpty(password))
-            {
-                await WriteJsonAsync(ctx, 400, "{\"success\":false,\"error\":\"账号密码都要填。\"}");
-                return;
-            }
-            string dbPath = ReadDbPath();
-            if (string.IsNullOrWhiteSpace(dbPath) || !File.Exists(dbPath))
-            {
-                await WriteJsonAsync(ctx, 400, "{\"success\":false,\"error\":\"先在“数据源”里填 store.json 路径并保存。\"}");
-                return;
-            }
-            string ip = ctx.Request.RemoteEndPoint?.Address?.ToString() ?? "";
-            try
-            {
-                VerifyLoginInDb(dbPath, mid.Trim(), password, ip, 10);
-                await WriteJsonAsync(ctx, 200, JsonSerializer.Serialize(new { success = true, mid = mid.Trim(), message = "验证通过，10 分钟内有效。" }));
-            }
-            catch (Exception ex)
-            {
-                await WriteJsonAsync(ctx, 401, JsonSerializer.Serialize(new { success = false, error = ex.Message }));
-            }
-            return;
-        }
-        // ---- 账号密码：设密码（GM 网页用，2026-11-09 新增）----
-        // 给一个 Mid 设密码，存的是 PBKDF2 加盐密文，不是明文。账号必须已存在。
-        if (ctx.Request.HttpMethod == "POST" && path == "/api/auth/set-password")
-        {
-            string body = await ReadBodyAsync(ctx);
-            string mid = "";
-            string newPassword = "";
-            try
-            {
-                using var doc = JsonDocument.Parse(body);
-                mid = doc.RootElement.GetProperty("mid").GetString() ?? "";
-                newPassword = doc.RootElement.GetProperty("newPassword").GetString() ?? "";
-            }
-            catch
-            {
-                await WriteJsonAsync(ctx, 400, "{\"success\":false,\"error\":\"请求格式不对。\"}");
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(mid) || string.IsNullOrEmpty(newPassword) || newPassword.Length < 4)
-            {
-                await WriteJsonAsync(ctx, 400, "{\"success\":false,\"error\":\"账号和新密码都要填，密码至少 4 位。\"}");
-                return;
-            }
-            string dbPath = ReadDbPath();
-            if (string.IsNullOrWhiteSpace(dbPath) || !File.Exists(dbPath))
-            {
-                await WriteJsonAsync(ctx, 400, "{\"success\":false,\"error\":\"先在“数据源”里填 store.json 路径并保存。\"}");
-                return;
-            }
-            try
-            {
-                SetAccountPasswordInDb(dbPath, mid.Trim(), newPassword);
-                await WriteJsonAsync(ctx, 200, JsonSerializer.Serialize(new { success = true, mid = mid.Trim(), message = "密码已设置（存的是加盐密文）。" }));
-            }
-            catch (Exception ex)
-            {
-                await WriteJsonAsync(ctx, 400, JsonSerializer.Serialize(new { success = false, error = "设密码失败：" + ex.Message }));
-            }
-            return;
-        }
-        // ---- 任务：取消完成（2026-11-09 新增；2026-11-26 改走管道）----
-        // 把一个已完成的任务改回未完成（删掉完成记录），可以重新接。
-        // 走管道 quest-uncomplete 操作（不再直接写库），角色必须离线。
-        // 只删该角色自己的完成记录，不加回已接列表（op21 可接表是固定的）。
         if (ctx.Request.HttpMethod == "POST" && path == "/api/quest-uncomplete")
         {
             string body = await ReadBodyAsync(ctx);
@@ -1575,6 +1755,7 @@ void BuildItemIndex(string pvfPath)
 
 string ReadDbPath()
 {
+    if(!string.IsNullOrEmpty(fixedStore))return fixedStore;
     string cfg = Path.Combine(AppContext.BaseDirectory, ConfigFile);
     if (!File.Exists(cfg)) return "";
     return File.ReadAllText(cfg).Trim();
@@ -1887,12 +2068,14 @@ string DecodeCharacterName(byte[] bytes)
 async Task<string> ReadBodyAsync(HttpListenerContext ctx)
 {
     using var reader = new StreamReader(ctx.Request.InputStream, Encoding.UTF8);
-    return await reader.ReadToEndAsync();
+    using var budget=new CancellationTokenSource(TimeSpan.FromSeconds(8));
+    return await reader.ReadToEndAsync(budget.Token);
 }
 
 async Task WriteTextAsync(HttpListenerContext ctx, int status, string contentType, string text)
 {
     byte[] bytes = Encoding.UTF8.GetBytes(text);
+    if(requestRoute.Value!="index")Audit("http:"+(requestRoute.Value??"other"),status);
     ctx.Response.StatusCode = status;
     ctx.Response.ContentType = contentType;
     ctx.Response.ContentLength64 = bytes.Length;
@@ -1912,33 +2095,260 @@ string PipeName(string path)
     return "DNF100-GM-" + hex.Substring(0, 24);
 }
 
-async Task<string> CallPipeAsync(string dbPath, string operation, string payloadJson)
+static async Task<Stream> ConnectManagementAsync(string name, CancellationToken token)
 {
+    // Windows enforces current-user pipe ACLs. The Linux server uses an owner-only AF_UNIX socket.
+    if (OperatingSystem.IsWindows()) {
+        var pipe = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+        try { await pipe.ConnectAsync(token); return pipe; } catch { pipe.Dispose(); throw; }
+    }
+    var socket = new System.Net.Sockets.Socket(System.Net.Sockets.AddressFamily.Unix, System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Unspecified);
+    try {
+        var path = Path.Combine(Path.GetTempPath(), name + ".sock");
+        await socket.ConnectAsync(new System.Net.Sockets.UnixDomainSocketEndPoint(path), token);
+        return new System.Net.Sockets.NetworkStream(socket, ownsSocket:true);
+    } catch { socket.Dispose(); throw; }
+}
+
+static bool ReservedReadonlyOperation(string operation)
+{
+    try{string folded=new string(operation.Normalize(NormalizationForm.FormKC).Where(char.IsAsciiLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+        return folded.Contains("dashboardaggregate",StringComparison.Ordinal)||folded.Contains("auditredactedsample",StringComparison.Ordinal);}
+    catch(ArgumentException){return true;}
+}
+static bool ReservedBatchOperation(string operation)
+{
+    // NFKC + compact ASCII folding is a denial classifier only (never the
+    // operation sent to FreshRoot). Any batch namespace is reserved until a
+    // dedicated reviewed Web workflow. No existing legacy operation uses it.
+    try{
+        string compact = new string(operation.Normalize(NormalizationForm.FormKC)
+            .Where(char.IsAsciiLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+        return compact.Contains("batch",StringComparison.Ordinal);
+    }catch(ArgumentException){return true;}
+}
+
+Task<string> CallPipeAsync(string dbPath, string operation, string payloadJson)
+{
+    // Generic forwarding never authorizes any batch namespace, even read-only.
+    if(ReservedReadonlyOperation(operation)||ReservedBatchOperation(operation))throw new InvalidDataException("Web dedicated operation is reserved");
+    return ExchangeManagementAsync(dbPath,operation,payloadJson,8*1024*1024);
+}
+
+async Task<BatchGrantPreview.Catalog?> ReadBatchCatalogAsync(string store)
+{
+    if(string.IsNullOrWhiteSpace(store))return null;
+    try{return BatchGrantPreview.ReadCatalog(await ExchangeManagementAsync(store,"batch-item-catalog","{}",16384));}
+    catch{return null;}
+}
+
+Task<string> ReadBatchPreviewAsync(string store,BatchGrantPlan plan)=>
+    ExchangeManagementAsync(store,"batch-item-preview",BatchGrantPreview.Payload(plan),32768);
+
+// Shared transport exposes only the two constant batch read operations to
+// dedicated typed wrappers; never use a bool or caller-provided batch selector.
+async Task<string> ExchangeManagementAsync(string dbPath,string operation,string payloadJson,int maxReplyBytes)
+{
+    if(ReservedBatchOperation(operation)&&operation is not ("batch-item-catalog" or "batch-item-preview"))
+        throw new InvalidDataException("Web batch mutation is reserved");
     string pipeName = PipeName(dbPath);
-    string requestJson = $"{{\"operation\":\"{operation}\",\"payload\":{payloadJson}}}";
-    using var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut);
+    using var jsonBody=JsonDocument.Parse(payloadJson);
+    string requestJson=JsonSerializer.Serialize(new{operation,payload=jsonBody.RootElement});
+    if(operation.Length>64|| !operation.All(x=>char.IsAsciiLetterOrDigit(x)||x=='-'))throw new InvalidDataException("无效的管理操作");
+    Audit("pipe:"+operation,0);
     using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-    try
-    {
-        await client.ConnectAsync(timeout.Token);
-    }
-    catch (Exception)
-    {
-        throw new InvalidOperationException("找不到 GM 管道：服务器没在运行，或数据源里的 store.json 路径和服务器根目录下的 state\\store.json 不一致。");
-    }
+    using var client = await ConnectManagementAsync(pipeName, timeout.Token);
     byte[] body = Encoding.UTF8.GetBytes(requestJson);
     byte[] header = new byte[4];
     BinaryPrimitives.WriteInt32LittleEndian(header, body.Length);
-    await client.WriteAsync(header);
-    await client.WriteAsync(body);
-    await client.FlushAsync();
+    await client.WriteAsync(header,timeout.Token);
+    await client.WriteAsync(body,timeout.Token);
+    await client.FlushAsync(timeout.Token);
     byte[] respHeader = new byte[4];
-    await client.ReadExactlyAsync(respHeader);
+    await client.ReadExactlyAsync(respHeader,timeout.Token);
     int len = BinaryPrimitives.ReadInt32LittleEndian(respHeader);
-    if (len <= 0 || len > 8 * 1024 * 1024) throw new InvalidDataException("GM 回复长度异常。");
+    if (len <= 0 || len > maxReplyBytes) throw new InvalidDataException("GM 回复长度异常。");
     byte[] respBody = new byte[len];
-    await client.ReadExactlyAsync(respBody);
+    await client.ReadExactlyAsync(respBody,timeout.Token);
+    using var replyDoc=JsonDocument.Parse(respBody);
+    Audit("pipe:"+operation,replyDoc.RootElement.TryGetProperty("success",out var ok)&&ok.ValueKind==JsonValueKind.True?200:400);
     return Encoding.UTF8.GetString(respBody);
+}
+
+async Task WriteBatchBlockedAsync(HttpListenerContext ctx,BatchGrantPlan plan,bool catalogAvailable,bool itemVerified,
+    string code,int status)
+{
+    // Return only the input targets, never another account or raw backend diagnostic.
+    await WriteJsonAsync(ctx,status,JsonSerializer.Serialize(new{success=false,data=new{
+        state="BLOCKED",previewOnly=true,sent=false,sendAvailable=false,delivery=BatchGrantPreview.Delivery,
+        requestId=plan.RequestId.ToString("D"),fingerprint=plan.Fingerprint,fingerprintVersion=BatchGrantPlan.FingerprintVersion,
+        itemId=plan.ItemId,countPerRecipient=plan.CountPerRecipient,totalCount=plan.TotalCount,reason=plan.Reason,
+        catalogAvailable,itemVerified,receiveEligibilityVerified=false,recipientOwnershipVerified=false,
+        accountEligibilityVerified=false,offlineVerified=false,capacityVerified=false,historicalCommitted=false,
+        reasonCode=code,recipients=plan.Recipients.Select(r=>new{characterId=r.CharacterId,accountId=r.AccountId}),
+        blockers=new[]{BatchGrantPreview.Message(code),"没有发送；Web 发送尚未开放。"}
+    }}));
+}
+
+// Do not log moderation payloads: account, connection revision and reason are used
+// only for exact target verification. The backend owns durable moderation audit.
+static bool ModerationString(JsonElement value, int limit, out string result)
+{
+    result=value.ValueKind==JsonValueKind.String?value.GetString()??"":"";
+    return result.Length>0 && result.Length<=limit && !string.IsNullOrWhiteSpace(result) && !result.Any(char.IsControl);
+}
+
+static bool TryReadModerationRequest(string operation,string json,out (int CharacterId,string Account,string Revision,string Reason) request)
+{
+    request=default;
+    try{
+        using var doc=JsonDocument.Parse(json);
+        var root=doc.RootElement;
+        if(root.ValueKind!=JsonValueKind.Object) return false;
+        var names=root.EnumerateObject().Select(p=>p.Name).ToArray();
+        var expected=operation=="moderation-session"?new[]{"characterId"}:new[]{"characterId","accountId","revision","reason"};
+        if(names.Length!=expected.Length || !new HashSet<string>(names,StringComparer.Ordinal).SetEquals(expected))return false;
+        if(!root.GetProperty("characterId").TryGetInt32(out int id) || id<=0)return false;
+        if(operation=="moderation-session"){request=(id,"","","");return true;}
+        if(!ModerationString(root.GetProperty("accountId"),128,out var account) ||
+            !ModerationString(root.GetProperty("revision"),128,out var revision) ||
+            !ModerationString(root.GetProperty("reason"),120,out var reason))return false;
+        request=(id, account, revision, reason.Trim());return true;
+    }catch(JsonException){return false;}catch(InvalidOperationException){return false;}
+}
+
+async Task<(int Status,string Body)> CallModerationAsync(string store,string operation,
+    (int CharacterId,string Account,string Revision,string Reason) request)
+{
+    bool kick=operation=="moderation-kick";
+    string payload=kick?JsonSerializer.Serialize(new{characterId=request.CharacterId,accountId=request.Account,
+        revision=request.Revision,reason=request.Reason}):JsonSerializer.Serialize(new{characterId=request.CharacterId});
+    try{
+        using var response=JsonDocument.Parse(await CallPipeAsync(store,operation,payload));
+        var root=response.RootElement;
+        if(!root.GetProperty("success").GetBoolean())
+            return (409,JsonSerializer.Serialize(new{success=false,error="服务端拒绝本次操作；可能已离线、会话已变化或暂不能处理。请重新观察，不要重复提交。"}));
+        var data=root.GetProperty("data");
+        if(data.GetProperty("characterId").GetInt32()!=request.CharacterId)throw new InvalidDataException();
+        bool pending=data.GetProperty("disconnectRequested").GetBoolean();
+        if(kick){
+            if(!pending || data.GetProperty("accountId").GetString()!=request.Account ||
+                data.GetProperty("revision").GetString()!=request.Revision)throw new InvalidDataException();
+            bool already=data.GetProperty("alreadyRequested").GetBoolean();
+            return (200,JsonSerializer.Serialize(new{success=true,data=new{characterId=request.CharacterId,accountId=request.Account,
+                revision=request.Revision,disconnectRequested=true,alreadyRequested=already}}));
+        }
+        bool online=data.GetProperty("online").GetBoolean();
+        string? account=null, revision=null;
+        if(online){
+            if(!ModerationString(data.GetProperty("accountId"),128,out var id) ||
+                !ModerationString(data.GetProperty("revision"),128,out var rev))throw new InvalidDataException();
+            account=id;revision=rev;
+        }
+        return (200,JsonSerializer.Serialize(new{success=true,data=new{characterId=request.CharacterId,online,accountId=account,revision,
+            disconnectRequested=pending}}));
+    }catch{
+        // A timeout or malformed reply cannot prove that a write was rejected or accepted.
+        return (503,JsonSerializer.Serialize(new{success=false,unknown=kick,error=kick?
+            "下线请求结果未知。请先重新观察当前连接，勿自动重试。":"无法读取当前会话，请刷新后重试。"}));
+    }
+}
+
+static bool ExactAccount(string value)=>value.Length is >=1 and <=30 && value.All(c=>c>='!' && c<='~');
+static bool AccountRevision(string? value,out long parsed)
+{
+    return long.TryParse(value,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out parsed)
+        && parsed>0 && parsed.ToString(System.Globalization.CultureInfo.InvariantCulture)==value;
+}
+
+static bool TryReadAccountModerationRequest(string operation,string json,out (string Account,string Revision,string Reason) request)
+{
+    request=default;
+    try{
+        using var doc=JsonDocument.Parse(json);
+        var root=doc.RootElement;
+        if(root.ValueKind!=JsonValueKind.Object)return false;
+        var names=root.EnumerateObject().Select(x=>x.Name).ToArray();
+        var expected=operation=="moderation-account"?new[]{"accountId"}:new[]{"accountId","revision","reason"};
+        if(names.Length!=expected.Length || !new HashSet<string>(names,StringComparer.Ordinal).SetEquals(expected))return false;
+        if(!ModerationString(root.GetProperty("accountId"),30,out var account)||!ExactAccount(account))return false;
+        if(operation=="moderation-account"){request=(account,"","");return true;}
+        if(!ModerationString(root.GetProperty("revision"),20,out var revision)||
+            !AccountRevision(revision,out long parsed)||parsed==long.MaxValue||
+            !ModerationString(root.GetProperty("reason"),120,out var reason))return false;
+        request=(account,revision,reason.Trim());return true;
+    }catch(JsonException){return false;}catch(InvalidOperationException){return false;}
+}
+
+static (bool Exists,bool Banned,string? Revision,string? Reason,DateTimeOffset? Changed,int? ActiveSessions)
+    ParseAccountModerationState(JsonElement data,string exactAccount)
+{
+    if(data.GetProperty("accountId").GetString()!=exactAccount)throw new InvalidDataException();
+    bool exists=data.GetProperty("exists").GetBoolean();
+    bool banned=data.GetProperty("banned").GetBoolean();
+    if(!exists){
+        if(banned)throw new InvalidDataException();
+        // Even if a bad backend supplies extra values, absent accounts reveal no metadata.
+        return (false,false,null,null,null,null);
+    }
+    string? revision=data.GetProperty("revision").GetString();
+    if(!AccountRevision(revision,out _))throw new InvalidDataException();
+    var reasonValue=data.GetProperty("reason");
+    string? reason=null;
+    if(reasonValue.ValueKind!=JsonValueKind.Null){
+        if(!ModerationString(reasonValue,120,out var text))throw new InvalidDataException();
+        reason=text;
+    }
+    var changedValue=data.GetProperty("changedUtc");
+    DateTimeOffset? changed=changedValue.ValueKind==JsonValueKind.Null?null:changedValue.GetDateTimeOffset();
+    int sessions=data.GetProperty("activeSessions").GetInt32();
+    if(sessions<0)throw new InvalidDataException();
+    return (exists,banned,revision,reason,changed,sessions);
+}
+
+async Task<(int Status,string Body)> CallAccountModerationAsync(string store,string operation,(string Account,string Revision,string Reason) request)
+{
+    bool write=operation!="moderation-account";
+    try{
+        if(!write){
+            using var response=JsonDocument.Parse(await CallPipeAsync(store,"moderation-account",JsonSerializer.Serialize(new{accountId=request.Account})));
+            if(!response.RootElement.GetProperty("success").GetBoolean())throw new InvalidDataException();
+            var state=ParseAccountModerationState(response.RootElement.GetProperty("data"),request.Account);
+            return (200,JsonSerializer.Serialize(new{success=true,data=new{accountId=request.Account,exists=state.Exists,
+                banned=state.Banned,revision=state.Revision,reason=state.Reason,changedUtc=state.Changed,activeSessions=state.ActiveSessions}}));
+        }
+        bool expectedBan=operation=="moderation-ban";
+        if(!AccountRevision(request.Revision,out long previous))throw new InvalidDataException();
+        // One mutation attempt only. A success:false without typed storage error cannot prove noncommit.
+        using var responseWrite=JsonDocument.Parse(await CallPipeAsync(store,operation,JsonSerializer.Serialize(new{
+            accountId=request.Account,revision=request.Revision,reason=request.Reason})));
+        if(!responseWrite.RootElement.GetProperty("success").GetBoolean())
+            return (409,JsonSerializer.Serialize(new{success=false,unknown=true,error="服务端未确认处置；可能是账号不存在、旧修订号、状态冲突或存储结果未知。请重新查询，勿自动重试。"}));
+        var receipt=responseWrite.RootElement.GetProperty("data");
+        string? newRevision=receipt.GetProperty("revision").GetString();
+        if(receipt.GetProperty("accountId").GetString()!=request.Account ||
+            receipt.GetProperty("banned").GetBoolean()!=expectedBan ||
+            !AccountRevision(newRevision,out long newValue)||newValue!=checked(previous+1))throw new InvalidDataException();
+        DateTimeOffset changed=receipt.GetProperty("changedUtc").GetDateTimeOffset();
+        int disconnected=receipt.GetProperty("disconnectRequested").GetInt32();
+        bool pending=receipt.GetProperty("disconnectPending").GetBoolean();
+        if(disconnected<0)throw new InvalidDataException();
+
+        // Separate IPC readback is mandatory. Do not equate a mutation receipt with current persisted state.
+        using var readback=JsonDocument.Parse(await CallPipeAsync(store,"moderation-account",JsonSerializer.Serialize(new{accountId=request.Account})));
+        if(!readback.RootElement.GetProperty("success").GetBoolean())throw new InvalidDataException();
+        var observed=ParseAccountModerationState(readback.RootElement.GetProperty("data"),request.Account);
+        if(!observed.Exists||observed.Banned!=expectedBan||observed.Revision!=newRevision||
+            observed.Reason!=request.Reason||observed.Changed!=changed)throw new InvalidDataException();
+        return (200,JsonSerializer.Serialize(new{success=true,data=new{confirmed=true,accountId=request.Account,exists=true,
+            banned=observed.Banned,revision=observed.Revision,reason=observed.Reason,changedUtc=observed.Changed,
+            activeSessions=observed.ActiveSessions,disconnectRequested=disconnected,disconnectPending=pending}}));
+    }catch{
+        // Transport, malformed/cross-target receipt or inconsistent readback means state is unconfirmed.
+        return (503,JsonSerializer.Serialize(new{success=false,unknown=write,error=write?
+            "账号处置结果未确认（提交/回读可能异常或状态已变化）。请先独立重新查询账号，勿自动重试。":
+            "无法确认账号状态，请稍后重新查询。"}));
+    }
 }
 
 async Task<string> FindAccountIdAsync(string dbPath, int characterId)

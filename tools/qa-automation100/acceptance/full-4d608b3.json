@@ -1,0 +1,1060 @@
+{
+  "schema": "qa100-full-4d608b3-acceptance/1",
+  "originalResult": {
+    "path": ".git/verify/qa-automation100-20261224T200947-799d5f00/result.json",
+    "sha256": "166d9d505efb88b0406324c36053fe6ce33aeef383418c407e8ac521292ea5cb"
+  },
+  "observedAt": "2026-12-24T20:13:28.688783+00:00",
+  "scope": "full",
+  "status": "BLOCKED",
+  "serverAutomationStatus": "PASS",
+  "runnerExitCode": 2,
+  "realClientVerified": false,
+  "target": {
+    "game_id": "dnf",
+    "game_version": "V34.1.6.0 (100)",
+    "backend": "local-server-and-fixtures",
+    "driver_id": null,
+    "real_client_driver_supported": false
+  },
+  "build": {
+    "commit": "4d608b3c4638be55ae5f6354630150a151492576",
+    "tree": "bb7b5cfa3004517e5829570d43ac2222f4abe8e5",
+    "sdk": "10.0.405",
+    "projects": {
+      "launcher": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-launcher.log",
+        "project": "Launcher/Elf.csproj"
+      },
+      "dynamic": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-dynamic.log",
+        "project": "tools/verify-server-v4.tests/VerifyServerV4.csproj"
+      },
+      "credentials": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-credentials.log",
+        "project": "tools/verify-credential-v4.tests/VerifyCredentialV4.csproj"
+      },
+      "gm": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-gm.log",
+        "project": "GmWeb/GmWeb.csproj"
+      },
+      "batch": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-batch.log",
+        "project": "tools/verify-gm-v4.batch.tests/VerifyBatchPlan.csproj"
+      },
+      "TownHandoffChecks": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-TownHandoffChecks.log",
+        "project": "tools/TownHandoffChecks/TownHandoffChecks.csproj"
+      },
+      "MultiplayerThirdChecks": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-MultiplayerThirdChecks.log",
+        "project": "tools/MultiplayerThirdChecks/MultiplayerThirdChecks.csproj"
+      },
+      "MultiplayerFourthChecks": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-MultiplayerFourthChecks.log",
+        "project": "tools/MultiplayerFourthChecks/MultiplayerFourthChecks.csproj"
+      },
+      "MultiplayerFifthChecks": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-MultiplayerFifthChecks.log",
+        "project": "tools/MultiplayerFifthChecks/MultiplayerFifthChecks.csproj"
+      },
+      "MultiplayerSixChecks": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-MultiplayerSixChecks.log",
+        "project": "tools/MultiplayerSixChecks/MultiplayerSixChecks.csproj"
+      },
+      "MultiplayerNineChecks": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-MultiplayerNineChecks.log",
+        "project": "tools/MultiplayerNineChecks/MultiplayerNineChecks.csproj"
+      },
+      "MultiplayerTenChecks": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-MultiplayerTenChecks.log",
+        "project": "tools/MultiplayerTenChecks/MultiplayerTenChecks.csproj"
+      },
+      "server": {
+        "status": "PASS",
+        "exitCode": 0,
+        "evidence": "logs/build-server.log",
+        "project": "src/FreshRoot/FreshRoot.csproj"
+      }
+    },
+    "fingerprints": {
+      "manifest": {
+        "path": "tools/qa-automation100/scenarios.json",
+        "sha256": "f5e9d38dcda144d76897db95fa0dc84c930001043cf1e29efb223b0dbc251871"
+      },
+      "runner": {
+        "path": "tools/qa-automation100/run.py",
+        "sha256": "fdfb42d0e3e09ee55cfe367e935022e4716d48de04e4ec4e58cd349668aa6444"
+      },
+      "launcher": {
+        "path": "Launcher/bin/Release/net10.0-windows/DnfBridge.dll",
+        "sha256": "82ee6c7f498bd3c4938e5150a32dcea06fd7f53c4fefe149182b9cbe80d17a16"
+      },
+      "dynamic": {
+        "path": "tools/verify-server-v4.tests/bin/Release/net10.0/VerifyServerV4.dll",
+        "sha256": "cef2ea3a13203c15de3898a99cfd81f7b9872ab41dc34b44c9b6b3910cb77406"
+      },
+      "credentials": {
+        "path": "tools/verify-credential-v4.tests/bin/Release/net10.0/VerifyCredentialV4.dll",
+        "sha256": "48c438adc605ae72181da4dfef76da5b666c96d13126d68c8b90bfab4c420a72"
+      },
+      "gm": {
+        "path": "GmWeb/bin/Release/net10.0/GmWeb.dll",
+        "sha256": "cb3e23b7d6e7b182e21778202e1db0fde202e5ff018859ecc6f0a968972bd0af"
+      },
+      "batch": {
+        "path": "tools/verify-gm-v4.batch.tests/bin/Release/net10.0/VerifyBatchPlan.dll",
+        "sha256": "ff43829560c3b25e36a1bdad31918aeb0a9e05c734ac24ff67d3e9622a69ddf5"
+      },
+      "TownHandoffChecks": {
+        "path": "tools/TownHandoffChecks/bin/Release/net10.0/TownHandoffChecks.dll",
+        "sha256": "e64ffb2e9062fb6e130f21912f1c8e9ea5dcdb17670a7046abcb7cfc45423b03"
+      },
+      "MultiplayerThirdChecks": {
+        "path": "tools/MultiplayerThirdChecks/bin/Release/net10.0/MultiplayerThirdChecks.dll",
+        "sha256": "8ad3ba77849c8117be9b632f9c25618e15c2787e16c9634ff717a037e48bbba0"
+      },
+      "MultiplayerFourthChecks": {
+        "path": "tools/MultiplayerFourthChecks/bin/Release/net10.0/MultiplayerFourthChecks.dll",
+        "sha256": "92d6c33ad5e6a8262d5c97ac8aa2897bcfa4899297c26b2955f938f535389190"
+      },
+      "MultiplayerFifthChecks": {
+        "path": "tools/MultiplayerFifthChecks/bin/Release/net10.0/MultiplayerFifthChecks.dll",
+        "sha256": "c81b71682abc923b3e6c7f2b642582932d528838ab99e6a4dfe4f85879cf76cc"
+      },
+      "MultiplayerSixChecks": {
+        "path": "tools/MultiplayerSixChecks/bin/Release/net10.0/MultiplayerSixChecks.dll",
+        "sha256": "e7668b99ed5ff301359aac951f97d6580a95de0669617335a074cffe55ae20f3"
+      },
+      "MultiplayerNineChecks": {
+        "path": "tools/MultiplayerNineChecks/bin/Release/net10.0/MultiplayerNineChecks.dll",
+        "sha256": "9797d19983cd19229ce61186a8d563f7276570864126da826d5f996fda19ff8f"
+      },
+      "MultiplayerTenChecks": {
+        "path": "tools/MultiplayerTenChecks/bin/Release/net10.0/MultiplayerTenChecks.dll",
+        "sha256": "fe5c1d85a8b234572ba70f139a4115487b375eef22b8ba37eb6b65717e31bcfa"
+      },
+      "server": {
+        "path": "src/FreshRoot/bin/Release/net10.0/FreshRoot.dll",
+        "sha256": "69d4e2b1148afd9ceefed1494a6e83d0b272368e325b631126fb99d7c31912ab"
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "launcher.offline",
+      "method": "launcher.offline",
+      "capability": "WPF constructor/prelaunch validation only",
+      "status": "PASS",
+      "observed": {
+        "exitCode": 0,
+        "completed": 3,
+        "profileUnchanged": true,
+        "logs": [
+          "logs/launcher-check-launch-errors.log",
+          "logs/launcher-check.log",
+          "logs/launcher-check-v4.log"
+        ],
+        "graphicalGame": false
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/completed",
+          "equals": 3,
+          "actual": 3,
+          "status": "PASS"
+        },
+        {
+          "path": "/profileUnchanged",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "launcher.ordered_patch",
+      "method": "launcher.ordered_patch",
+      "capability": "format 2 local pinned-hash preview and ordered copy publication; synthetic file fixture, no real client",
+      "status": "PASS",
+      "observed": {
+        "logs": [
+          "logs/ordered-patch-selfcheck.log",
+          "logs/ordered-patch-default-no-source.log",
+          "logs/ordered-patch-preview.log",
+          "logs/ordered-patch-late-corruption.log",
+          "logs/ordered-patch-apply.log",
+          "logs/ordered-patch-already-matches.log"
+        ],
+        "selfCheckExitCode": 0,
+        "defaultSourceDisabled": true,
+        "previewExitCode": 0,
+        "previewVerified": true,
+        "lateCorruptionExitCode": 4,
+        "lateCorruptionRejected": true,
+        "applyExitCode": 0,
+        "receiptVerified": true,
+        "alreadyMatchesExitCode": 0,
+        "alreadyMatchesVerified": true,
+        "originalUnchanged": true,
+        "realClientModified": false
+      },
+      "expectations": [
+        {
+          "path": "/selfCheckExitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/defaultSourceDisabled",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/previewExitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/previewVerified",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/lateCorruptionExitCode",
+          "equals": 4,
+          "actual": 4,
+          "status": "PASS"
+        },
+        {
+          "path": "/lateCorruptionRejected",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/applyExitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/receiptVerified",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/alreadyMatchesExitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/alreadyMatchesVerified",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/originalUnchanged",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/realClientModified",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "server.dynamic",
+      "method": "server.dynamic",
+      "capability": "server dynamic loopback and concurrency regression",
+      "status": "PASS",
+      "observed": {
+        "exitCode": 0,
+        "logs": [
+          "logs/server-53.log"
+        ],
+        "assertions": 53
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/assertions",
+          "minimum": 53,
+          "actual": 53,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "server.credentials",
+      "method": "server.credentials",
+      "capability": "persistent account ban/unban, old-schema migration, precise credential/session/ticket invalidation, failure rollback and actual isolated PostgreSQL; no password change or GUI",
+      "status": "PASS",
+      "observed": {
+        "exitCode": 0,
+        "logs": [
+          "logs/credentials-file-pg.log"
+        ],
+        "credentialChecks": 89,
+        "fileAndActualPostgres": true,
+        "ownedPgStopped": true,
+        "temporaryCredentialsRemoved": true,
+        "passwordChangeVerified": false,
+        "nestedEvidence": [
+          {
+            "path": "credentials/credential-v4-pg-run-_unm7qga/credential-file-and-pg.stdout",
+            "sha256": "3a57eb49a81b89a9a693d5363b1642f0a6cf83772f885d25c7e605a5094539cc",
+            "bytes": 36995
+          },
+          {
+            "path": "credentials/credential-v4-pg-run-_unm7qga/initdb.stdout",
+            "sha256": "6eb083e1a0343007e06f0158eb300c9c236d09eacf02c2c07540e0bd753ec0e3",
+            "bytes": 1199
+          },
+          {
+            "path": "credentials/credential-v4-pg-run-_unm7qga/pg-status-after-stop.stdout",
+            "sha256": "00e9e2231199060045479aeef60a466d575acde1f92e0f1567df14db2d3dc4b1",
+            "bytes": 27
+          },
+          {
+            "path": "credentials/credential-v4-pg-run-_unm7qga/pg-status-before-stop.stdout",
+            "sha256": "d782c81fdee05bb419c89f892553cc0c1e37275350ecc09d1718421150719954",
+            "bytes": 258
+          },
+          {
+            "path": "credentials/credential-v4-pg-run-_unm7qga/pg.stdout",
+            "sha256": "3965d29ea305ac83d5d2977d8cf84979bd9d6762ff00ddaa42d191cc072417d3",
+            "bytes": 2934
+          },
+          {
+            "path": "credentials/credential-v4-pg-run-_unm7qga/start-pg.stdout",
+            "sha256": "46038efb813fbca18a92272496901190638dea3f97b51f7af0daa1ca2eb13818",
+            "bytes": 54
+          },
+          {
+            "path": "credentials/credential-v4-pg-run-_unm7qga/stop-owned-pg.stdout",
+            "sha256": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb",
+            "bytes": 58
+          }
+        ]
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/credentialChecks",
+          "minimum": 89,
+          "actual": 89,
+          "status": "PASS"
+        },
+        {
+          "path": "/fileAndActualPostgres",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/ownedPgStopped",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/temporaryCredentialsRemoved",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "gm.permissions",
+      "method": "gm.permissions",
+      "capability": "real GM HTTP against isolated synthetic IPC",
+      "status": "PASS",
+      "observed": {
+        "exitCode": 0,
+        "logs": [
+          "logs/gm-40.log"
+        ],
+        "passLines": 68,
+        "summary": true
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/passLines",
+          "minimum": 40,
+          "actual": 68,
+          "status": "PASS"
+        },
+        {
+          "path": "/summary",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "gm.batch_plan",
+      "method": "gm.batch_plan",
+      "capability": "isolated real production planner validation; no Web/IPC delivery, grant execution or persistent idempotency",
+      "status": "PASS",
+      "observed": {
+        "exitCode": 0,
+        "logs": [
+          "logs/gm-batch-plan.log"
+        ],
+        "checks": 30,
+        "planningOnly": true,
+        "grantDeliveryVerified": false
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/checks",
+          "minimum": 30,
+          "actual": 30,
+          "status": "PASS"
+        },
+        {
+          "path": "/planningOnly",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/grantDeliveryVerified",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "postgres.multiplayer",
+      "method": "postgres.multiplayer",
+      "capability": "seven existing server suites on disposable file and local PostgreSQL stores",
+      "status": "PASS",
+      "observed": {
+        "exitCode": 0,
+        "suitesPassed": 7,
+        "pgStopped": true,
+        "suites": [
+          {
+            "suite": "TownHandoffChecks",
+            "exitCode": 0,
+            "assertions": 3,
+            "townModes": [
+              0,
+              35,
+              623
+            ],
+            "pgBranchObserved": null,
+            "status": "PASS",
+            "log": "logs/TownHandoffChecks.log"
+          },
+          {
+            "suite": "MultiplayerThirdChecks",
+            "exitCode": 0,
+            "assertions": 5081,
+            "pgBranchObserved": true,
+            "requiredStageCountPerBranch": 6,
+            "missingStages": {
+              "file": [],
+              "PostgreSQL": []
+            },
+            "status": "PASS",
+            "log": "logs/MultiplayerThirdChecks.log"
+          },
+          {
+            "suite": "MultiplayerFourthChecks",
+            "exitCode": 0,
+            "assertions": 535,
+            "pgBranchObserved": true,
+            "requiredStageCountPerBranch": 6,
+            "missingStages": {
+              "file": [],
+              "PostgreSQL": []
+            },
+            "status": "PASS",
+            "log": "logs/MultiplayerFourthChecks.log"
+          },
+          {
+            "suite": "MultiplayerFifthChecks",
+            "exitCode": 0,
+            "assertions": 2475,
+            "pgBranchObserved": true,
+            "requiredStageCountPerBranch": 21,
+            "missingStages": {
+              "file": [],
+              "PostgreSQL": []
+            },
+            "status": "PASS",
+            "log": "logs/MultiplayerFifthChecks.log"
+          },
+          {
+            "suite": "MultiplayerSixChecks",
+            "exitCode": 0,
+            "assertions": 355,
+            "pgBranchObserved": true,
+            "requiredStageCountPerBranch": 8,
+            "missingStages": {
+              "file": [],
+              "PostgreSQL": []
+            },
+            "status": "PASS",
+            "log": "logs/MultiplayerSixChecks.log"
+          },
+          {
+            "suite": "MultiplayerNineChecks",
+            "exitCode": 0,
+            "assertions": 726,
+            "pgBranchObserved": true,
+            "requiredStageCountPerBranch": 11,
+            "missingStages": {
+              "combined": []
+            },
+            "status": "PASS",
+            "log": "logs/MultiplayerNineChecks.log"
+          },
+          {
+            "suite": "MultiplayerTenChecks",
+            "exitCode": 0,
+            "assertions": 479,
+            "pgBranchObserved": true,
+            "requiredStageCountPerBranch": 11,
+            "missingStages": {
+              "file": [],
+              "PostgreSQL": []
+            },
+            "status": "PASS",
+            "log": "logs/MultiplayerTenChecks.log"
+          }
+        ]
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/suitesPassed",
+          "equals": 7,
+          "actual": 7,
+          "status": "PASS"
+        },
+        {
+          "path": "/pgStopped",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "postgres.backup_restore",
+      "method": "postgres.backup_restore",
+      "capability": "actual CLI backup integrity and restore into a fresh cluster",
+      "status": "PASS",
+      "observed": {
+        "exitCode": 0,
+        "logs": [
+          "logs/backup-restore.log"
+        ],
+        "pgStopped": true,
+        "restoredFixture": true,
+        "sourcePreserved": true
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/restoredFixture",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/sourcePreserved",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/pgStopped",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "server.http_gm_persistence",
+      "method": "server.http_gm_persistence",
+      "capability": "real isolated server + GM + PostgreSQL; fixed loopback ports require coordination",
+      "status": "PASS",
+      "observed": {
+        "exitCode": 0,
+        "logs": [
+          "logs/real-http-gm-pg.log"
+        ],
+        "pgStopped": true,
+        "httpAuth": true,
+        "roles": 2,
+        "persisted": true,
+        "fixedListenersReleased": true,
+        "remainingFixedListeners": []
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/httpAuth",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/roles",
+          "equals": 2,
+          "actual": 2,
+          "status": "PASS"
+        },
+        {
+          "path": "/persisted",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/pgStopped",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/fixedListenersReleased",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "gm.credentials_web",
+      "method": "gm.credentials_web",
+      "capability": "actual Web to FreshRoot and independent PG ban/unban, exact ticket/session and role verification; fixed loopback opt-in; no client GUI or grant",
+      "status": "PASS",
+      "observed": {
+        "exitCode": 0,
+        "logs": [
+          "logs/gm-credential-web.log"
+        ],
+        "ownedPgStopped": true,
+        "temporaryCredentialsRemoved": true,
+        "nestedEvidence": [
+          {
+            "path": "checkout/.git/verify/qa-gm-credential-web/gm-credential-web-e2e-mladgdks/result.txt",
+            "sha256": "be1e731c79a190201c08d2707774155ac3d59bd8630fde0e23238783c7d8aab5",
+            "bytes": 3052
+          }
+        ],
+        "fixedListenersReleased": true,
+        "remainingFixedListeners": [],
+        "credentialWebChecks": 51,
+        "frozenBinariesMatched": true,
+        "ownedChildrenStopped": true,
+        "fixtureRemoved": true,
+        "persistentBanAndUnban": true,
+        "oldTicketRejected": true,
+        "ordinaryRoleWritesRejected": true,
+        "realGuiVerified": false
+      },
+      "expectations": [
+        {
+          "path": "/exitCode",
+          "equals": 0,
+          "actual": 0,
+          "status": "PASS"
+        },
+        {
+          "path": "/credentialWebChecks",
+          "minimum": 51,
+          "actual": 51,
+          "status": "PASS"
+        },
+        {
+          "path": "/frozenBinariesMatched",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/ownedPgStopped",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/ownedChildrenStopped",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/fixtureRemoved",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/temporaryCredentialsRemoved",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/fixedListenersReleased",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/persistentBanAndUnban",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/oldTicketRejected",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/ordinaryRoleWritesRejected",
+          "equals": true,
+          "actual": true,
+          "status": "PASS"
+        },
+        {
+          "path": "/realGuiVerified",
+          "equals": false,
+          "actual": false,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "client.real_scene",
+      "method": "client.real_scene",
+      "capability": "requires a legitimate matching client adapter/user-approved real client observation; not available",
+      "status": "BLOCKED",
+      "reason": "No legitimate V34.1.6.0 client driver observed. Real UI/role/town/dungeon not verified; Windows 740 was last observed."
+    }
+  ],
+  "evidenceLogs": [
+    {
+      "path": "logs/backup-restore.log",
+      "sha256": "6eab0c8cde9476ae56e16025dbb0735cf41e885d4190e4f51ae2286023193c73",
+      "bytes": 844
+    },
+    {
+      "path": "logs/build-batch.log",
+      "sha256": "66a90c34328fab5b737c5a0588540cf93b22d1b3cec444bcbfd47a3a712667b7",
+      "bytes": 66
+    },
+    {
+      "path": "logs/build-credentials.log",
+      "sha256": "29106ec64b35770377c7970cdcc1bff26ad51094d7e3ef10deddaaa71ebd9f98",
+      "bytes": 3912
+    },
+    {
+      "path": "logs/build-dynamic.log",
+      "sha256": "396b56487ef933edd63ba3bd255b711db0290d4d6ae29f64c4ecc6e2d21a670b",
+      "bytes": 565832
+    },
+    {
+      "path": "logs/build-gm.log",
+      "sha256": "bec70e7f51cfe49c092eec191aec07530c6e0255f368ab2e908eb005c159f7b1",
+      "bytes": 227962
+    },
+    {
+      "path": "logs/build-launcher.log",
+      "sha256": "284d16e8003409d132e8df1b7a351d054fad693e20a410b73bcb523e97d6df6d",
+      "bytes": 66
+    },
+    {
+      "path": "logs/build-MultiplayerFifthChecks.log",
+      "sha256": "1422e62ec549e3967111ff3e424f3c2008f0eda6921dabb4122a3c68a4419870",
+      "bytes": 66
+    },
+    {
+      "path": "logs/build-MultiplayerFourthChecks.log",
+      "sha256": "1100d3e3c1766c7054fa8bec36c16cbbe2f29919e5d4136e6c5ae05f8299e5a4",
+      "bytes": 66
+    },
+    {
+      "path": "logs/build-MultiplayerNineChecks.log",
+      "sha256": "3377734c5b7d3e9d8fd0f8f7d4adaa5be3baa771d203dd7be1f188784de2b5ff",
+      "bytes": 66
+    },
+    {
+      "path": "logs/build-MultiplayerSixChecks.log",
+      "sha256": "1aea5f18b08f60b79c65ffeed86ca9ff59f6d6bc4edb16a3442d38f51ab81be8",
+      "bytes": 66
+    },
+    {
+      "path": "logs/build-MultiplayerTenChecks.log",
+      "sha256": "3377734c5b7d3e9d8fd0f8f7d4adaa5be3baa771d203dd7be1f188784de2b5ff",
+      "bytes": 66
+    },
+    {
+      "path": "logs/build-MultiplayerThirdChecks.log",
+      "sha256": "d9c863d348f5188e7f70150ce514634d5e060a9a215c6bf65273f0dd85c770ef",
+      "bytes": 66
+    },
+    {
+      "path": "logs/build-server.log",
+      "sha256": "66a90c34328fab5b737c5a0588540cf93b22d1b3cec444bcbfd47a3a712667b7",
+      "bytes": 66
+    },
+    {
+      "path": "logs/build-TownHandoffChecks.log",
+      "sha256": "958fb2003cde2d5ae93430958390c463df06e47441bc20189a4369ab9f7dc566",
+      "bytes": 66
+    },
+    {
+      "path": "logs/checkout.log",
+      "sha256": "6cf6ba7371b2a2311e0b4bdc97416d04f16d91b09172421bf5629b2d62035567",
+      "bytes": 99
+    },
+    {
+      "path": "logs/clone.log",
+      "sha256": "9d18e111807745b289e526ce6f0cec20e1e83380b1a5c141c037839acaea4498",
+      "bytes": 128
+    },
+    {
+      "path": "logs/credentials-file-pg.log",
+      "sha256": "942b4c947012b87fb0fef945db01149557955dec7d369ff561ba2b8f18321236",
+      "bytes": 225
+    },
+    {
+      "path": "logs/gm-40.log",
+      "sha256": "0a78b4494aeca55e21e3e0867bad25138672966e5302a5867f6c21d9917db64d",
+      "bytes": 5168
+    },
+    {
+      "path": "logs/gm-batch-plan.log",
+      "sha256": "a609fb7f20a19df1434aa266747550b7aad1c9f4b71b6001c91d17fbc3878360",
+      "bytes": 138
+    },
+    {
+      "path": "logs/gm-credential-web.log",
+      "sha256": "350d64d17edbe3f2049a0aa62ede33d89d6b896c641cfb407eebc318fc433dd2",
+      "bytes": 3242
+    },
+    {
+      "path": "logs/launcher-check-launch-errors.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/launcher-check-v4.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/launcher-check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/MultiplayerFifthChecks.log",
+      "sha256": "d28f3f2ee50ad4899a254216e8c0c6783d24fed20a45d1b3e700c92d8dd44150",
+      "bytes": 107040
+    },
+    {
+      "path": "logs/MultiplayerFourthChecks.log",
+      "sha256": "06a7175dd84a0e6aff474f89a3ffd30b62255034a8b4183a54ca633c39b18e96",
+      "bytes": 110346
+    },
+    {
+      "path": "logs/MultiplayerNineChecks.log",
+      "sha256": "314083dc335c1e60ab89a2ff30f8ffafe38b0d5d9b8095fb453e98d3241c4e95",
+      "bytes": 13631
+    },
+    {
+      "path": "logs/MultiplayerSixChecks.log",
+      "sha256": "d89ac695b7072dccd3f0772226684f3bcbf6b5cbb3e94deff4869ee997c7cdbd",
+      "bytes": 42679
+    },
+    {
+      "path": "logs/MultiplayerTenChecks.log",
+      "sha256": "824acf3dcc85caeb754bd3ce0819133c517d504f5342546eba96f0c02c3bbab9",
+      "bytes": 38869
+    },
+    {
+      "path": "logs/MultiplayerThirdChecks.log",
+      "sha256": "693cda0644852fd32c5320f993c3218533f0c1bc956da1d8aeac404422fecef7",
+      "bytes": 1091808
+    },
+    {
+      "path": "logs/ordered-patch-already-matches.log",
+      "sha256": "5f6d7d85291c5a558eb69f4b9465a52a7d4c99593268e970305c6c44aab7c367",
+      "bytes": 148
+    },
+    {
+      "path": "logs/ordered-patch-apply.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/ordered-patch-default-no-source.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/ordered-patch-late-corruption.log",
+      "sha256": "612af6b7a01d47f2ff9bc791c742203a684362dc821050a5963779865d63d93f",
+      "bytes": 40
+    },
+    {
+      "path": "logs/ordered-patch-preview.log",
+      "sha256": "4d8bca7b5b536c25d93f5adb7606faa2b5a7e6073645e3c0f3a40e452c771c4d",
+      "bytes": 153
+    },
+    {
+      "path": "logs/ordered-patch-selfcheck.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/real-http-gm-pg.log",
+      "sha256": "79bf2e1f1b7d03d9b5be85c7e40225a6efcc03f730c0d82881f072202eefefa8",
+      "bytes": 831
+    },
+    {
+      "path": "logs/server-53.log",
+      "sha256": "fffd639e5b2fc03be98f4bac4653fddeb68dc0841a459cb45bce051b7ea672a3",
+      "bytes": 1481
+    },
+    {
+      "path": "logs/TownHandoffChecks.log",
+      "sha256": "daff685a08de3e40f2f158a9e0019453d04278ac39aa9fcb5f60600160282f3b",
+      "bytes": 4473
+    }
+  ],
+  "cleanup": {
+    "allOwnedPgClustersStopped": true,
+    "fixedLoopbackAndWildcardListenersReleased": true,
+    "separateAddress127_0_0_2_7001Preserved": true,
+    "temporaryCredentialOrPidFilesRemaining": 0,
+    "evidenceHashesVerified": 38,
+    "nestedEvidenceHashesVerified": 8
+  },
+  "publishedCandidates": {
+    "windows": {
+      "path": "artifacts/ElfPoem-100-Launcher-V4-preview-4d608b3.zip",
+      "bytes": 126698,
+      "sha256": "ef0ba66a2cce400c660a0239534bff79fca2a47a28ee366dbe1c4719528a8573",
+      "entries": 6,
+      "crcVerified": true,
+      "dllMatchesRegressedBuild": true,
+      "archivedSelfChecksExitCodes": [
+        0,
+        0,
+        0
+      ]
+    },
+    "ubuntu": {
+      "path": "artifacts/ElfPoem-100-Ubuntu24-x64-candidate-4d608b3-linux-x64.tar.gz",
+      "bytes": 13889801,
+      "sha256": "e7656e62ddfc2f06013a86887c68ccdec6914eb8bab1b8f9f1645abc451341f0",
+      "manifestFiles": 30,
+      "offlinePublishExitCodes": {
+        "gm": 0,
+        "game": 0
+      },
+      "runtimeTarget": ".NETCoreApp,Version=v10.0/linux-x64",
+      "linuxNativeElfVerified": true,
+      "staticArtifactValidation": "PASS",
+      "ubuntuExecution": "BLOCKED",
+      "unixUidAndSocketRuntime": "BLOCKED",
+      "ubuntuPgRestore": "BLOCKED",
+      "publicNetworkEnabled": false
+    }
+  }
+}

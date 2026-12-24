@@ -33,6 +33,16 @@ public sealed partial class GameServer
 
 	private readonly FileLog _log;
 
+    private readonly LifecycleTasks _connectionWorkers = new();
+    private readonly LifecycleTasks _backgroundWorkers = new();
+    internal int ActiveConnectionWorkers => _connectionWorkers.ActiveCount;
+    internal int ActiveBackgroundWorkers => _backgroundWorkers.ActiveCount;
+    internal bool LifecycleFaulted => _connectionWorkers.Faulted || _backgroundWorkers.Faulted;
+    internal bool HasUnreleasedConnections => !_online.IsEmpty || !_credentialSessions.IsEmpty ||
+        !_relayClients.IsEmpty || _gameConnections.Snapshot != (0,0);
+    internal Task DrainConnectionsAsync() => _connectionWorkers.DrainAsync();
+    internal Task DrainBackgroundAsync() => _backgroundWorkers.DrainAsync();
+
 	private readonly PartyHub _parties = new PartyHub();
 
 	private int _peerCounter;
@@ -44,12 +54,16 @@ public sealed partial class GameServer
 	private readonly ChannelHandoff? _handoff;
 
 	private readonly SemaphoreSlim _townGate = new SemaphoreSlim(1, 1);
+    private readonly GameConnectionBudget _gameConnections;
 
 	// Serialize local GM room clearing with client commands and dungeon timers.
 	private readonly SemaphoreSlim _testCommandGate = new(1,1);
 	private readonly AsyncLocal<bool> _testCommandContext = new();
 
 	private readonly Dictionary<GameSession, TownView> _townViews = new Dictionary<GameSession, TownView>();
+
+    // Roster entries and successful HTTP logins are not online game characters.
+    internal int OnlineCharacterCount => _online.Count;
 
 	public bool IsOnline(int charId)
 	{
@@ -73,10 +87,11 @@ public sealed partial class GameServer
 			{
 				throw new InvalidOperationException("Selected character does not belong to the authenticated account");
 			}
-			if (!_online.TryAdd(s.Selected.Id, s) && (!_online.TryGetValue(s.Selected.Id, out GameSession value) || value != s))
-			{
-				throw new InvalidOperationException("Character already has an active session; close the old client before logging in again");
-			}
+            if (s.ModerationClosing) throw new IOException("Game session is closing");
+            if (_online.TryAdd(s.Selected.Id, s))
+                s.ModerationRevision = Guid.NewGuid();
+            else if (!_online.TryGetValue(s.Selected.Id, out GameSession value) || value != s)
+                throw new InvalidOperationException("Character already has an active session; close the old client before logging in again");
 			_log.Write($"DIAG online-character account={s.Account} char={s.Selected.Id} port={s.GamePort}");
 		}
 	}
@@ -90,13 +105,19 @@ public sealed partial class GameServer
 				LeaveExpedition(s);
                 s.DisassemblyShop=null;
                 s.VisitingMachine=null;
-                _online.TryRemove(item.Key, out GameSession _);
+                if(_online.TryRemove(item))CloseRelayForOwner(s); // Exact session only; never evict a newer session.
 			}
 		}
 	}
 
 	public GameServer(AppConfig cfg, CharStore store, FileLog log, AuthPending? pending = null, ChannelTable? table = null, ChannelHandoff? handoff = null)
+        :this(cfg,store,log,pending,table,handoff,
+            new GameConnectionBudget(GameConnectionBudget.DefaultTotal,GameConnectionBudget.DefaultPending,GameConnectionBudget.DefaultHandshake)){}
+    // Internal injection keeps real limits fixed and allows deterministic small
+    // loopback tests without large connection loads or weakening deployment.
+    internal GameServer(AppConfig cfg,CharStore store,FileLog log,AuthPending pending,ChannelTable table,ChannelHandoff handoff,GameConnectionBudget budget)
 	{
+        _gameConnections=budget;
 		_cfg = cfg;
 		_store = store;
 		_log = log;
@@ -118,19 +139,22 @@ public sealed partial class GameServer
 			{
 				break;
 			}
-			HandleAsync(client, ct);
+			_connectionWorkers.Track(HandleAsync(client, ct));
 		}
 	}
 
 	private async Task HandleAsync(TcpClient client, CancellationToken ct)
 	{
 		using (client)
+        using(var admission=_gameConnections.TryAcquire(client,ct))
 		{
+            if(admission==null)return; // No new connection may evict an existing player.
 			NetworkStream stream = client.GetStream();
 			string remote = client.Client.RemoteEndPoint?.ToString() ?? "?";
 			GameSession session = new GameSession
 			{
 				Stream = stream,
+                ConnectionLease=admission,
                 RemoteAddress = ((IPEndPoint)client.Client.RemoteEndPoint).Address.ToString(),
 				GamePort = ((IPEndPoint)client.Client.LocalEndPoint).Port
 			};
@@ -143,19 +167,35 @@ public sealed partial class GameServer
 					session.IsLoopback = IPAddress.IsLoopback(((IPEndPoint)client.Client.RemoteEndPoint).Address);
 					session.Account = null;
 					session.Authed = false;
-					await SendAsync(stream, session, 1, 1, Packets.LoginBody(peerId, _cfg.PublicAddress, _cfg.RelayPort, LoginChannelType(session)), "login54-connect");
+					await SendAsync(stream, session, 1, 1, Packets.LoginBody(peerId, _cfg.PublicAddress, _cfg.RelayPort, LoginChannelType(session)), "login54-connect",cancellationToken:admission.HandshakeToken);
 					while (!ct.IsCancellationRequested)
 					{
-						                        var pendingFrame=Wire.ReadClientFrameAsync(stream,ct);
-                        while(!pendingFrame.IsCompleted){await Task.WhenAny(pendingFrame,Task.Delay(500,ct));ct.ThrowIfCancellationRequested();if(!pendingFrame.IsCompleted)await MaybeAutomaticCardAsync(stream,session,DateTimeOffset.UtcNow);if(!pendingFrame.IsCompleted)await MaybePublishOculusAsync(session,DateTimeOffset.UtcNow);if(!pendingFrame.IsCompleted)await MaybePublishExileAsync(session,DateTimeOffset.UtcNow);
-                            if(!pendingFrame.IsCompleted)await StellaShowAsync(stream,session,DateTimeOffset.UtcNow);
-                            if(!pendingFrame.IsCompleted && session.Ozma!=null && session.Phase=="Town" && session.DungeonId==0)
-                                await SyncOzmaMeterAsync(session,"tick");
-                            if (!pendingFrame.IsCompleted && session.TownPeerPositionDeadline != 0 &&
-                                Environment.TickCount64 >= session.TownPeerPositionDeadline)
-                                await SyncTownPresenceAsync(session, 0, Array.Empty<byte>());
+						                        // Absolute handshake token is not refreshed by partial or invalid
+                        // frames. Before authentication no gameplay timers need the gate.
+                        var phaseToken=session.Authed?ct:admission.HandshakeToken;
+                        var pendingFrame=Wire.ReadClientFrameAsync(stream,phaseToken);
+                        while(session.Authed&&!pendingFrame.IsCompleted){
+                            await Task.WhenAny(pendingFrame,Task.Delay(500,ct));ct.ThrowIfCancellationRequested();
+                            if (pendingFrame.IsCompleted) break;
+                            await _testCommandGate.WaitAsync(ct);
+                            _testCommandContext.Value=true;
+                            try {
+                                RequireCurrentCredential(session);
+                                if(!pendingFrame.IsCompleted)await MaybeAutomaticCardAsync(stream,session,DateTimeOffset.UtcNow);
+                                if(!pendingFrame.IsCompleted)await MaybePublishOculusAsync(session,DateTimeOffset.UtcNow);
+                                if(!pendingFrame.IsCompleted)await MaybePublishExileAsync(session,DateTimeOffset.UtcNow);
+                                if(!pendingFrame.IsCompleted)await StellaShowAsync(stream,session,DateTimeOffset.UtcNow);
+                                if(!pendingFrame.IsCompleted && session.Ozma!=null && session.Phase=="Town" && session.DungeonId==0)
+                                    await SyncOzmaMeterAsync(session,"tick");
+                                if (!pendingFrame.IsCompleted && session.TownPeerPositionDeadline != 0 &&
+                                    Environment.TickCount64 >= session.TownPeerPositionDeadline)
+                                    await SyncTownPresenceAsync(session,0,Array.Empty<byte>());
+                            }
+                            finally { _testCommandContext.Value=false;_testCommandGate.Release(); }
                         }
                         byte[] incomingFrame=await pendingFrame;
+                        phaseToken.ThrowIfCancellationRequested();
+                        if (session.ModerationClosing) throw new IOException("Game session is closing");
                         (byte, ushort, ushort, byte[]) tuple;
                         try { tuple = Wire.DecodeClient(incomingFrame); }
                         catch (InvalidDataException failure) when (!session.Authed && failure.Message == "invalid packet checksum")
@@ -169,14 +209,27 @@ public sealed partial class GameServer
                         session.EpicFrame++;
                         session.EpicSequence = op is 18 or 38 or 1858 or 1859 or 1860 or 1861 or 1862 or 1901 or 1919 or 16 or 25 or 39 or 44 or 45 or 72 or 507 or 777 or 1719 or 1875 or 21 or 22 or 1803 or 1804 or 874 or 1902 or 1903 or 1908 or 1561 or 1857 or 490 or 806 or 1718 or 1810 or 100 or 430 or 451 or 783 or 1015 or 1016 or 1017 or 1795 or 1798 or 1799 or 80 or 1721 or 1722 or 1734 or 1738 or 1739 or 1740 or 1854 or 1855 or 1856 or 1923 or 1924 or 160 or 510 or 549 or 780 or 1409 or 1411 or 1412 or 1802 or 1836 or 1652 or 1766 or 1818 or 1819 or 1820 or 1584 or 1530 or 494 or 17 or 416 or 1937 or 1938 or 1939 or 1940 or 1941 or 1942 or 1956 or 1632 or 1633 or 1769 or 37 or 46 or 255 or 258 or 317 or 449 or 450 ? tuple.Item3 : null;
 						_log.LogOp("C2S", "game", op, body.Length, "from=" + remote + " account=" + (session.Account ?? "-"));
-						await RefreshDailyFatigueAsync(stream,session);
-                        TracePlayerInteraction(session, op, body);
-                        await ReconcileTicketProjectionAsync(stream, session, op);
-                        await DispatchAsync(stream, session, remote, op, body);
-                        if(session.Ozma!=null && session.Phase=="Town" && session.DungeonId==0)
-                            await SyncOzmaMeterAsync(session,"tick");
-                    await SyncTownPresenceAsync(session, op, body);
-                    await CompleteInitialTownAppearanceAsync(stream, session, op, body);
+                        // Credential moderation shares the gate with incidental gameplay
+                        // reconciliation and timer changes, not just packet dispatch.
+                        await _testCommandGate.WaitAsync(phaseToken);
+                        _testCommandContext.Value=true;
+                        try {
+                            phaseToken.ThrowIfCancellationRequested();
+                            RequireCurrentCredential(session);
+                            await RefreshDailyFatigueAsync(stream,session);
+                            TracePlayerInteraction(session,op,body);
+                            await ReconcileTicketProjectionAsync(stream,session,op);
+                            await DispatchAsync(stream,session,remote,op,body);
+                            RequireCurrentCredential(session);
+                            if(session.Authed||session.Selected!=null)
+                            {
+                                if(session.Ozma!=null && session.Phase=="Town" && session.DungeonId==0)
+                                    await SyncOzmaMeterAsync(session,"tick");
+                                await SyncTownPresenceAsync(session,op,body);
+                                await CompleteInitialTownAppearanceAsync(stream,session,op,body);
+                            }
+                        }
+                        finally { _testCommandContext.Value=false;_testCommandGate.Release(); }
 					}
 				}
 				catch (Exception ex) when ((ex is IOException || ex is OperationCanceledException || ex is InvalidDataException) ? true : false)
@@ -190,13 +243,32 @@ public sealed partial class GameServer
 			}
 			finally
 			{
-				await TryIssueDamagedCompassMailAsync(session);
-				session.Stream = null;
-                await BroadcastRaidMarksAsync(session);
-                await LeaveDuelAsync(session, disconnected: true);
-                await ClearPartyOnDisconnectAsync(session);
-				UnregisterOnline(session);
-				await SyncTownPresenceAsync(session, 0, Array.Empty<byte>(), disconnected: true);
+                try
+                {
+                    // The game transport is ending even if later cleanup awaits a slow peer.
+                    session.Stream = null;
+                    if(session.Authed||session.Selected!=null||session.PartyId!=0)
+                    {
+                        CloseRelayForOwner(session);
+                        await TryIssueDamagedCompassMailAsync(session);
+                        await BroadcastRaidMarksAsync(session);
+                        await LeaveDuelAsync(session, disconnected: true);
+                        await ClearPartyOnDisconnectAsync(session);
+                    }
+                }
+                finally
+                {
+                    // A failed peer notification must not strand the old roster entry.
+                    session.Stream = null;
+                    try {
+                        if(session.Authed||session.Selected!=null||session.PartyId!=0)
+                        {
+                            UnregisterOnline(session);
+                            await SyncTownPresenceAsync(session,0,Array.Empty<byte>(),disconnected:true);
+                        }
+                    }
+                    finally { _credentialSessions.TryRemove(session,out _);session.ConnectionLease=null; }
+                }
 			}
 		}
 	}
@@ -2705,10 +2777,14 @@ public sealed partial class GameServer
     }
     private async Task DispatchAsync(Stream stream,GameSession s,string remote,ushort op,byte[] body){
         try{
-            if (_testCommandContext.Value) { await DispatchTestSerializedAsync(stream,s,remote,op,body); return; }
+            if (s.ModerationClosing) throw new IOException("Game session is closing");
+            if (_testCommandContext.Value) { RequireCurrentCredential(s); await DispatchTestSerializedAsync(stream,s,remote,op,body); return; }
             await _testCommandGate.WaitAsync();
             _testCommandContext.Value = true;
-            try { await DispatchTestSerializedAsync(stream,s,remote,op,body); }
+            try {
+                RequireCurrentCredential(s);
+                await DispatchTestSerializedAsync(stream,s,remote,op,body);
+            }
             finally { _testCommandContext.Value = false; _testCommandGate.Release(); }
         }
         catch(Exception ex) when(ex is not IOException && ex is not OperationCanceledException){
@@ -3041,15 +3117,15 @@ public sealed partial class GameServer
                     string reconnectMac=Encoding.ASCII.GetString(body,19,12);
                     string c2Payload=Convert.ToHexString(body.AsSpan(19,12));
                     string reconnectAccount="";
-                    bool handoffOk=false;
-                    if(reconnectMac.All(c=>Uri.IsHexDigit(c))&&_handoff.TryTake(reconnectMac,remote,out reconnectAccount)) handoffOk=true;
-                    else if(_handoff.TryTakeByRemoteIp(remote,out reconnectAccount,out string byIpMac)){
+                    bool handoffOk=false;long reconnectRevision=0;
+                    if(reconnectMac.All(c=>Uri.IsHexDigit(c))&&_handoff.TryTakeRevision(reconnectMac,remote,out reconnectAccount,out reconnectRevision)) handoffOk=true;
+                    else if(_handoff.TryTakeByRemoteIpRevision(remote,out reconnectAccount,out string byIpMac,out reconnectRevision)){
                         reconnectMac=byIpMac;handoffOk=true;
                         _log.Write($"DIAG channel-handoff-c2-ip payload={c2Payload} matched={byIpMac}");
                     }
                     if(handoffOk){
-                        s.Account=reconnectAccount;s.Mac=reconnectMac;s.ChannelReconnect=true;s.Authed=true;
-                        _store.EnsureAccount(reconnectAccount);s.Roster=_store.ListCharacters(reconnectAccount);
+                        BindCredential(s,reconnectAccount,reconnectMac,reconnectRevision);
+                        s.ChannelReconnect=true;s.Roster=_store.ListCharacters(reconnectAccount);
                         _log.Write($"DIAG session-account mid={reconnectAccount} remote={remote} mac={reconnectMac} from=channel-handoff-C2");
                     }else{
                         _log.Write($"DIAG channel-handoff-c2-miss remote={remote} payload={c2Payload}");
@@ -3210,8 +3286,15 @@ public sealed partial class GameServer
 				await SendAsync(stream, s, 1, 1, Packets.Fail(1), "fail-login-parse");
 				break;
 			}
-			_log.Write($"auth mid={loginRequest.MidText} sig={loginRequest.GameSignature} ver={loginRequest.VersionFront}/{loginRequest.VersionBack}/{loginRequest.PackedVersion} group={loginRequest.ServerGroup}");
-			if (_pending != null && s.Authed && s.Account != "local" && !string.Equals(s.Account, loginRequest.MidText, StringComparison.Ordinal))
+			if (_pending != null && !s.Authed)
+            {
+                // A local connection still needs an account authenticated by its launcher.
+                if (!s.IsLoopback || stream is not NetworkStream network ||
+                    !_pending.TryTakeLaunchRevision(LocalLaunch.Peer(network.Socket),out var account,out var mac,out var revision))
+                    throw new IOException("Authenticated launch required before character login");
+                BindCredential(s,account,mac,revision);
+            }
+			if (_pending != null && s.Authed && !string.Equals(s.Account, loginRequest.MidText, StringComparison.Ordinal))
 			{
 				_log.Write($"DIAG rejected account switch bound={s.Account} requested={loginRequest.MidText} remote={remote}");
 				throw new InvalidDataException("Game login account differs from authenticated account");
@@ -3220,9 +3303,12 @@ public sealed partial class GameServer
 			{
 				throw new InvalidDataException("Cannot change inventory owner after character selection");
 			}
-			s.Account = loginRequest.MidText;
-			_store.EnsureAccount(s.Account);
-			s.Authed = true;
+            if (_pending==null) {
+                s.Account=loginRequest.MidText;
+                _store.EnsureAccount(s.Account);
+                s.ConnectionLease?.MarkAuthenticated();
+                s.Authed=true;
+            } else RequireCurrentCredential(s);
 			await SendAsync(stream, s, 1, 1, Packets.LoginBody(s.Peer, _cfg.PublicAddress, _cfg.RelayPort, LoginChannelType(s)), "login54-mid");
 			break;
 		}
@@ -3244,12 +3330,9 @@ public sealed partial class GameServer
                 _pending != null && stream is NetworkStream connection && body.Length == 3)
             {
                 var gameProcess = LocalLaunch.Peer(connection.Socket);
-                if (_pending.TryTakeLaunch(gameProcess, out var verifiedAccount, out var verifiedMac))
+                if (_pending.TryTakeLaunchRevision(gameProcess,out var verifiedAccount,out var verifiedMac,out var verifiedRevision))
                 {
-                    s.Account = verifiedAccount;
-                    s.Mac = verifiedMac;
-                    s.Authed = true;
-                    _store.EnsureAccount(verifiedAccount);
+                    BindCredential(s,verifiedAccount,verifiedMac,verifiedRevision);
                     _log.Write($"DIAG session-account from=verified-local-launch pid={gameProcess.Id}");
                 }
                 else _log.Write($"DIAG local-launch-unmatched pid={gameProcess?.Id} parent={gameProcess?.Parent}");
@@ -3258,12 +3341,9 @@ public sealed partial class GameServer
             // 刚由登录器 HTTP 验证过的待登录记录，避免卡在未认证返回 fail-userinfo-unauth。
             if (!s.Authed && s.Account == null && s.Selected == null &&
                 _pending != null && body.Length == 3 &&
-                _pending.TryTakeByRemoteIp(s.RemoteAddress, out var ipAccount, out var ipMac))
+                s.IsLoopback && _pending.TryTakeByRemoteIpRevision(s.RemoteAddress,out var ipAccount,out var ipMac,out var ipRevision))
             {
-                s.Account = ipAccount;
-                s.Mac = ipMac;
-                s.Authed = true;
-                _store.EnsureAccount(ipAccount);
+                BindCredential(s,ipAccount,ipMac,ipRevision);
                 _log.Write($"DIAG session-account mid={ipAccount} remote={remote} mac={ipMac} from=pending-login-by-remote-ip");
             }
             if (!s.Authed)
@@ -3283,13 +3363,14 @@ public sealed partial class GameServer
 			// by MAC (the pending login was already consumed at first login).
 			// reason==0 (or empty body) means a normal exit: no ticket.
 			int reason = body.Length >= 1 ? body[0] : 0;
-			if (reason == 1 && s.Account != null && s.Mac != null && _handoff != null)
+            if (reason==1 && s.Authed && s.Account!=null && s.Mac!=null && _handoff!=null)
 			{
+				await ClearPartyOnDisconnectAsync(s);
 				UnregisterOnline(s);
 				await SyncTownPresenceAsync(s, 0, Array.Empty<byte>(), disconnected: true);
 				s.Phase = "CharacterList";
 				s.Selected = null;
-				_handoff.Grant(s.Account, s.Mac, remote);
+                _handoff.GrantRevision(s.Account,s.Mac,remote,s.CredentialRevision);
 				_log.Write($"DIAG channel-handoff account={s.Account} mac={s.Mac} ttl=30s one-use");
 			}
 			await SendAsync(stream, s, 1, 3, new byte[5] { 1, 0, 0, 0, 0 }, "ack-exit");
@@ -3381,10 +3462,10 @@ public sealed partial class GameServer
 		case 4:
 		{
 			if (!s.Authed && s.Account == null && body.Length >= 2 && _handoff != null
-				&& _handoff.TryTakeByRemoteIp(remote, out string c4Account, out string c4Mac))
-			{
-				s.Account = c4Account; s.Mac = c4Mac; s.ChannelReconnect = true; s.Authed = true;
-				_store.EnsureAccount(c4Account); s.Roster = _store.ListCharacters(c4Account);
+                && _handoff.TryTakeByRemoteIpRevision(remote,out string c4Account,out string c4Mac,out long c4Revision))
+            {
+                BindCredential(s,c4Account,c4Mac,c4Revision);
+                s.ChannelReconnect=true;s.Roster=_store.ListCharacters(c4Account);
 				_log.Write($"DIAG session-account mid={c4Account} remote={remote} mac={c4Mac} from=channel-handoff-C4");
 			}
 			if (!s.Authed || body.Length < 2)
@@ -3407,6 +3488,7 @@ public sealed partial class GameServer
                 LeaveExpedition(s);ClearThird(s);s.ExpeditionView=null;s.WeeklyView=null;s.PaidSkillCubes=null;s.LastSkillCast=null;s.PotionReadyAt.Clear();
             s.EliteOwner=0;
             _terraniumWindows.Remove(s);
+            if(s.Selected!=null&&s.Selected.Id!=s.Roster[num32].Id){await ClearPartyOnDisconnectAsync(s);UnregisterOnline(s);}
             s.Selected = s.Roster[num32];
             s.PrivilegeView=null;
             if(s.Selected.StateJson.Contains("PrivilegeLease") &&
@@ -3429,6 +3511,7 @@ public sealed partial class GameServer
                 if (specialChannel && BladeSongRestricted(s))
                 {
                     _log.Write($"DIAG blade-song-channel-rejected char={s.Selected.Id} level={s.Selected.Level} port={s.GamePort}");
+                    await ClearPartyOnDisconnectAsync(s);UnregisterOnline(s);
                     s.Selected = null;
                     await SendAsync(stream, s, 1, 4, Packets.Fail(20), "blade-song-special-channel-rejected");
                     break;
@@ -5371,15 +5454,13 @@ public sealed partial class GameServer
 			_log.Write("DIAG op585 mac=" + text + " remote=" + remote);
 			string handoffAccount = "";
 			string handoffMac = text;
-			bool handoffTaken = _handoff != null && _handoff.TryTake(text, remote, out handoffAccount);
-			if (!handoffTaken && _handoff != null) handoffTaken = _handoff.TryTakeByRemoteIp(remote, out handoffAccount, out handoffMac);
+            long handoffRevision=0;
+            bool handoffTaken=_handoff!=null && _handoff.TryTakeRevision(text,remote,out handoffAccount,out handoffRevision);
+            if(!handoffTaken&&_handoff!=null)handoffTaken=_handoff.TryTakeByRemoteIpRevision(remote,out handoffAccount,out handoffMac,out handoffRevision);
 			if (handoffTaken)
 			{
-				s.Account = handoffAccount;
-				s.Mac = handoffMac;
-                s.ChannelReconnect = true;
-				s.Authed = true;
-				_store.EnsureAccount(handoffAccount);
+                BindCredential(s,handoffAccount,handoffMac,handoffRevision);
+                s.ChannelReconnect=true;
 				// Channel switch: the new session never receives op8, so the
 				// roster must be inherited here (S100: new session inherits
 				// roster only). Without this, op4 select fails with
@@ -5389,25 +5470,14 @@ public sealed partial class GameServer
 				_log.Write($"DIAG session-account mid={handoffAccount} remote={remote} mac={handoffMac} from=channel-handoff");
 				break;
 			}
-			if (_pending != null && _pending.TryTake(text, out string account))
-			{
-				s.Account = account;
-				s.Authed = true;
-				_store.EnsureAccount(account);
+            if (_pending!=null && _pending.TryTakeRevision(text,out string account,out long revision,s.RemoteAddress))
+            {
+                BindCredential(s,account,text,revision);
 				_log.Write($"DIAG session-account mid={account} remote={remote} mac={text} from=pending-login-by-mac");
 				break;
 			}
-			if (!s.IsLoopback)
-			{
-				_log.Write($"DIAG session-account rejected remote={remote} mac={text} missing matching authentication; login again");
-				throw new InvalidDataException("missing matching authentication; login again");
-			}
-			s.Account = "local";
-			s.Authed = true;
-			_store.EnsureAccount("local");
-			_log.Write($"DIAG session-account mid=local remote={remote} mac={text} from=loopback-fallback");
-			break;
-		}
+			throw new InvalidDataException("Missing matching authentication; login again");
+        }
         case 60:
         case 61:
         case 118:

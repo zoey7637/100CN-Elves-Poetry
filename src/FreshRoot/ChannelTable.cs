@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -18,6 +18,7 @@ public sealed class ChannelTable
 	private const uint FreeDuelId = 68;
 	private const int FreeDuelType = 13;
 	public bool FreeDuelListening { get; private set; }
+    internal bool DashboardBoundDirectoryReady { get; private set; }
 
 	public static readonly uint[] DirectoryGroupOrder = new uint[25]
 	{
@@ -46,7 +47,8 @@ public sealed class ChannelTable
 	{
 		var bound = ports.ToHashSet();
 		FreeDuelListening = bound.Contains(FreeDuelPort) && Endpoints.Any(e => e.Port == FreeDuelPort);
-		DirectoryEndpoints = DirectoryEndpoints.Where(e => e.Port != FreeDuelPort || FreeDuelListening).ToArray();
+		DirectoryEndpoints = DirectoryEndpoints.Where(e => bound.Contains(e.Port)).ToArray();
+        DashboardBoundDirectoryReady = true;
 	}
 
 	public ChannelTable(string scriptText)
